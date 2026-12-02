@@ -7,8 +7,8 @@ AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.
 
 ## Reste à faire (ordre recommandé)
-1. Distinguer durée inconnue et `0` avant toute moyenne ; clé de doublon de
-   l'import sans `service`/`site`/`id` : à examiner (décision soumise, AGORA).
+1. Durée inconnue vs `0` : **AG-001 ouvert le 02/12/2026**, relais Codex en attente.
+   Clé de doublon de l'import sans `service`/`site`/`id` : à examiner ensuite (bloc distinct).
 2. Un ou deux tests ciblés (`parseCSV`, `fixDate`, calcul des stats) avec jeu fictif.
 3. Ajouter le projet au tableau « Projets consommateurs » de MD-LIB (accord requis).
 

@@ -81,7 +81,15 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 
 # Blocs ouverts
 
-Aucun.
+## AG-001 — Durée non renseignée : inconnue ou 0 minute ? — ouvert le 02/12/2026
+**Auteur** : Claude, session https://claude.ai/code/session_01Sptc2dvPChMLhkyo8cqV41 — lu sur `616934d`
+**Proposition** : option B recommandée. Une durée vide devient `null` (inconnue) au lieu de `0` ; le « temps passé » additionne les seules durées connues et affiche « n sans durée ». Option A : ne rien changer, documenter « vide = 0 min ».
+**Critère déclencheur** : n° 1 (stockage : `duration` null possible) et n° 7 (total « temps passé » affiché, `index.html:280`).
+**Contradicteur** : Codex
+**Ce que ça engage** : valeur `null` dans `accompagnements_v1` (sauvegardes JSON, `cleanRec` l.333, import CSV l.420, export CSV l.321, clé de doublon `keyOf` l.388). Les anciens `0` restent ambigus (origine inconnue, pas de reconstruction) ; une ancienne version de la page lirait `null` comme 0 au calcul.
+**Non vérifié par l'auteur** : parcours réel navigateur de l'option B (rien n'est codé) ; effet de `null` dans `keyOf` sur la détection de doublons ; si des conseillers saisissent réellement des durées vides (le formulaire propose 15 par défaut, l.95).
+**Si personne ne répond, je fais quoi ?** : rien sur la durée (option A de fait) ; travail indépendant poursuivi (tests de `parseCSV`/`fixDate`/`cleanRec`). Décision restante : A ou B, tranchée par l'utilisateur.
+**Où regarder** : `index.html:95`, `:220`, `:280`, `:321`, `:333`, `:388`, `:420` ; `CLAUDE.md` section « Chiffres ».
 
 # Blocs tranchés
 
