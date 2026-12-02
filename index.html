@@ -57,6 +57,7 @@
   <form id="f">
     <div class="grid">
       <div><label for="date">Date</label><input type="date" id="date" required></div>
+      <div><label for="worker">Intervenant (CoNum)</label><select id="worker" required><option value="">— Choisir —</option><option>Caroline Montoux-Parthenay</option><option>Corentin Tual</option><option>Cynthia Pineau</option><option>Eva Capelle</option><option>Michel Aswad</option></select></div>
       <div><label for="colleague">Collègue</label><input id="colleague" list="dlColl" required placeholder="Nom Prénom"><datalist id="dlColl"></datalist></div>
       <div><label for="role">Fonction</label><input id="role" placeholder="ex : Assistante RH"></div>
       <div><label for="service">Service / Direction</label><input id="service" list="dlServ"><datalist id="dlServ"></datalist></div>
@@ -113,7 +114,7 @@
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Date</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th><th class="noprint"></th></tr></thead>
+      <thead><tr><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th><th class="noprint"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -144,6 +145,7 @@
 
   function resetForm(){
     $('f').reset(); $('date').value=today(); $('duration').value=15; syncOther();
+    try{$('worker').value=localStorage.getItem('accompagnements_worker')||''}catch(e){}
     editId=null; $('formTitle').textContent='Nouvel accompagnement';
     $('btnSave').textContent='Enregistrer'; $('btnCancel').style.display='none';
   }
@@ -152,6 +154,7 @@
     $('toolOtherBox').style.display=$('tool').value==='Autre'?'':'none';
     $('kindOtherBox').style.display=$('kind').value==='Autre'?'':'none';
   }
+  $('worker').addEventListener('change',function(){try{localStorage.setItem('accompagnements_worker',this.value)}catch(e){}});
   $('tool').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('toolOther').focus()});
   $('kind').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('kindOther').focus()});
   function pick(selId,otherId){
@@ -177,7 +180,7 @@
     var rec={
       id:editId||Date.now(), date:$('date').value, colleague:$('colleague').value.trim(),
       service:$('service').value.trim(), site:$('site').value.trim(),
-      role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
+      worker:$('worker').value, role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
       tool:pick('tool','toolOther'), kind:pick('kind','kindOther'),
       duration:parseInt($('duration').value,10)||0, status:$('status').value,
       follow:$('follow').value.trim(), comment:$('comment').value.trim()
@@ -196,7 +199,7 @@
   function startEdit(id){
     var r=data.filter(function(x){return x.id===id})[0]; if(!r)return;
     editId=id;
-    ['date','colleague','role','service','site','phone','email','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
+    ['date','worker','colleague','role','service','site','phone','email','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
     setPick('tool','toolOther',r.tool); setPick('kind','kindOther',r.kind);
     $('formTitle').textContent='Modifier un accompagnement';
     $('btnSave').textContent='Mettre à jour'; $('btnCancel').style.display='';
@@ -212,7 +215,7 @@
     return data.filter(function(r){
       if(t&&r.tool!==t)return false;
       if(s&&r.status!==s)return false;
-      if(q&&[r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.follow,r.comment].join(' ').toLowerCase().indexOf(q)<0)return false;
+      if(q&&[r.worker,r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.follow,r.comment].join(' ').toLowerCase().indexOf(q)<0)return false;
       return true;
     }).sort(function(a,b){return (b.date+b.id).toString().localeCompare((a.date+a.id).toString())});
   }
@@ -231,7 +234,7 @@
     // tableau
     var list=filtered();
     $('rows').innerHTML=list.map(function(r){
-      return '<tr><td>'+fr(r.date)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
+      return '<tr><td>'+fr(r.date)+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
         '</td><td>'+esc(r.kind)+'</td><td>'+r.duration+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
         '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td><td class="noprint" style="white-space:nowrap">'+
         '<button class="edit" data-e="'+r.id+'">Modifier</button> <button class="del" data-d="'+r.id+'">Suppr.</button></td></tr>';
@@ -278,9 +281,9 @@
   function cell(v){v=String(v==null?'':v).replace(/\r?\n/g,' ');return '"'+v.replace(/"/g,'""')+'"'}
 
   $('btnCsv').addEventListener('click',function(){
-    var head=['Date','Collègue','Fonction','Téléphone','Mail pro','Service','Site','Outil','Nature','Durée (min)','Résolu','Suite à donner','Commentaire'];
+    var head=['Date','Intervenant','Collègue','Fonction','Téléphone','Mail pro','Service','Site','Outil','Nature','Durée (min)','Résolu','Suite à donner','Commentaire'];
     var rows=filtered().slice().reverse().map(function(r){
-      return [fr(r.date),r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].map(cell).join(';');
+      return [fr(r.date),r.worker,r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].map(cell).join(';');
     });
     download('accompagnements_'+today()+'.csv','﻿'+head.map(cell).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
   });
