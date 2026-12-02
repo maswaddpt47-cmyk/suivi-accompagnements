@@ -21,6 +21,8 @@
   .full{grid-column:1/-1}
   button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
   button.sec{background:#fff;color:var(--c1)}
+  td.act{white-space:nowrap}
+  td.act button{display:block;width:100%;margin:2px 0;padding:6px 10px;font-size:13px}
   button.del{background:#fff;color:var(--ko);border-color:var(--ko);padding:3px 8px;font-size:13px}
   button.edit{background:#fff;color:var(--c1);padding:3px 8px;font-size:13px}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -141,7 +143,7 @@
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th><th class="noprint"></th></tr></thead>
+      <thead><tr><th class="noprint">Actions</th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -264,10 +266,9 @@
     // tableau
     var list=filtered();
     $('rows').innerHTML=list.map(function(r){
-      return '<tr><td>'+fr(r.date)+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
+      return '<tr><td class="noprint act"><button class="edit" data-e="'+r.id+'">Modifier</button><button class="del" data-d="'+r.id+'">Supprimer</button></td><td>'+fr(r.date)+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
         '</td><td>'+esc(r.kind)+'</td><td>'+r.duration+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
-        '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td><td class="noprint" style="white-space:nowrap">'+
-        '<button class="edit" data-e="'+r.id+'">Modifier</button> <button class="del" data-d="'+r.id+'">Suppr.</button></td></tr>';
+        '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td></tr>';
     }).join('');
     $('empty').style.display=data.length?'none':'';
 
