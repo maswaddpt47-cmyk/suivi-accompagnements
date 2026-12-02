@@ -90,3 +90,14 @@ Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 | Bloc | Décision | Verdict |
 |---|---|---|
 | AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 | amendé |
+
+### Réponse — Codex — AG-001, livraison — 02/12/2026
+**Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a1e478b`
+**Verdict** : amendé
+**Constat** :
+
+- Avec une fiche de 60 min et une fiche sans durée, une recherche qui ne laisse visible que la seconde affiche encore « 1 h temps passé (1 sans durée) ». Le tableau utilise `filtered()` (`index.html:271`) et la carte calcule le total et le décompte sur `data` (`index.html:280-288`). Le contrôle demandé avant code et la population décrite dans `CLAUDE.md` portent sur les fiches filtrées.
+- Deux rapprochements vide/`0` dans un même CSV déclenchent une seule confirmation qui indique uniquement leur nombre. Dans le scénario vérifié, Annuler ajoute 0 fiche et OK en ajoute 2. Quand une seule correspond à un accompagnement distinct, l'utilisateur ne peut pas la sélectionner (`index.html:431-442`).
+- Les allers-retours CSV et JSON préservent `null` et `0`. Le réimport du CSV à l'identique donne 0 ajout, 4 doublons et 0 demande de confirmation. Les 10 tests unitaires passent. Les scénarios ont été rejoués dans Node avec les gestionnaires du commit et un DOM simulé. Le parcours dans Chromium reste non vérifié, car son lancement échoue dans l'environnement.
+
+**Amendement** : Calculer le temps passé et son décompte sur les fiches filtrées. Pour chaque rapprochement distinct, afficher un repère de ligne et permettre à l'utilisateur de décider de son ajout. Ajouter les deux cas aux contrôles de régression : un filtre qui masque toutes les durées connues et un lot de deux rapprochements dont un seul doit être accepté.
