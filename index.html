@@ -270,8 +270,8 @@
     // tableau
     var list=filtered();
     $('rows').innerHTML=list.map(function(r){
-      return '<tr><td class="noprint act"><button class="edit" data-e="'+r.id+'">Modifier</button><button class="del" data-d="'+r.id+'">Supprimer</button></td><td>'+fr(r.date)+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
-        '</td><td>'+esc(r.kind)+'</td><td>'+r.duration+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
+      return '<tr><td class="noprint act"><button class="edit" data-e="'+esc(r.id)+'">Modifier</button><button class="del" data-d="'+esc(r.id)+'">Supprimer</button></td><td>'+esc(fr(r.date))+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
+        '</td><td>'+esc(r.kind)+'</td><td>'+esc(r.duration)+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
         '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td></tr>';
     }).join('');
     $('empty').style.display=data.length?'none':'';
@@ -325,6 +325,17 @@
   $('btnJson').addEventListener('click',function(){
     download('sauvegarde_accompagnements_'+today()+'.json',JSON.stringify(data,null,1),'application/json');
   });
+  // Une sauvegarde JSON est une entrée non fiable : on la ramène au format attendu.
+  function cleanRec(x){
+    if(!x||typeof x!=='object')return null;
+    var id=Number(x.id), d=fixDate(x.date);
+    if(!isFinite(id)||id<=0||!d||!String(x.colleague==null?'':x.colleague).trim())return null;
+    var r={id:id,date:d,duration:Math.max(0,parseInt(x.duration,10)||0)};
+    ['worker','colleague','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=String(x[k]==null?'':x[k]).trim()});
+    var st=nz(x.status);
+    r.status=st==='oui'?'Oui':(st==='non'?'Non':'En cours');
+    return r;
+  }
   $('btnRestore').addEventListener('click',function(){$('file').click()});
   $('file').addEventListener('change',function(){
     var f=this.files[0]; if(!f)return;
@@ -334,9 +345,14 @@
         var inc=JSON.parse(rd.result);
         if(!Array.isArray(inc))throw 0;
         var ids={}; data.forEach(function(r){ids[r.id]=1});
-        var add=inc.filter(function(r){return r&&r.id&&!ids[r.id]});
+        var add=[], bad=0;
+        inc.forEach(function(x){
+          var r=cleanRec(x);
+          if(!r||ids[r.id]){if(!r)bad++;return}
+          ids[r.id]=1; add.push(r);
+        });
         data=data.concat(add); save(); render();
-        alert(add.length+' accompagnement(s) restauré(s).');
+        alert(add.length+' accompagnement(s) restauré(s)'+(bad?', '+bad+' enregistrement(s) invalide(s) ignoré(s)':'')+'.');
       }catch(e){alert('Fichier de sauvegarde invalide.')}
     };
     rd.readAsText(f); this.value='';
