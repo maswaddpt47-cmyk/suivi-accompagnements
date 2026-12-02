@@ -10,7 +10,7 @@ const code = [
   grab(/\/\/ <csvlib>[\s\S]*?\/\/ <\/csvlib>/, 'csvlib'),
   grab(/function cleanRec\(x\)\{[\s\S]*?\n  \}\n/, 'cleanRec'),
 ].join('\n');
-const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,cleanRec};')();
+const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,cleanRec};')();
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('ok   ' + name); }
 
@@ -49,11 +49,30 @@ t('cleanRec : normalise statut/durée, ignore les champs inconnus', () => {
   const r = lib.cleanRec({ id: '7', date: '2026-12-01', colleague: 'DU TEST Bob', status: '" onmouseover="x', duration: '<b>', extra: 'x', tool: 5 });
   assert.strictEqual(r.id, 7);
   assert.strictEqual(r.status, 'En cours');
-  assert.strictEqual(r.duration, 0);
+  assert.strictEqual(r.duration, null);
   assert.strictEqual(r.tool, '5');
   assert.ok(!('extra' in r));
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', status: 'OUI', duration: -5 }).duration, 0);
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', status: 'OUI' }).status, 'Oui');
+});
+
+t('dur : vide ou illisible = null, 0 conservé, négatif ramené à 0', () => {
+  assert.strictEqual(lib.dur(''), null); assert.strictEqual(lib.dur('  '), null);
+  assert.strictEqual(lib.dur(null), null); assert.strictEqual(lib.dur(undefined), null);
+  assert.strictEqual(lib.dur('abc'), null);
+  assert.strictEqual(lib.dur('0'), 0); assert.strictEqual(lib.dur(0), 0);
+  assert.strictEqual(lib.dur('15'), 15); assert.strictEqual(lib.dur(-5), 0);
+});
+t('keyOf distingue null et 0 ; keyNoDur les rapproche', () => {
+  const a = { date: '2026-12-01', worker: 'X', colleague: 'DU TEST Alice', tool: 'Teams', kind: 'k', duration: 0, status: 'Oui', follow: '', comment: 'C' };
+  const b = Object.assign({}, a, { duration: null });
+  assert.notStrictEqual(lib.keyOf(a), lib.keyOf(b));
+  assert.strictEqual(lib.keyNoDur(a), lib.keyNoDur(b));
+});
+t('cleanRec : null et 0 préservés', () => {
+  assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', duration: null }).duration, null);
+  assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', duration: 0 }).duration, 0);
+  assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B' }).duration, null);
 });
 
 // Parcours réel : fichier fictif, vraie entrée utilisateur (règle 53)
@@ -78,6 +97,54 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   r = await p.evaluate(() => ({ pwned: window.PWNED || null, imgs: document.querySelectorAll('#rows img').length, txt: document.querySelector('#rows').textContent.includes('<img src=x') }));
   assert.deepStrictEqual(r, { pwned: null, imgs: 0, txt: true }); assert.ok(/1 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(msg), msg);
   n++; console.log('ok   navigateur : import CSV, HTML affiché comme texte, doublon ignoré');
+  // Option B (AG-001) : null/0, rapprochement ambigu, stats, aller-retour
+  const p2 = await b.newPage(); const dialogs = []; let answer = true;
+  p2.on('dialog', async d => { dialogs.push([d.type(), d.message()]); if (d.type() === 'confirm' && !answer) await d.dismiss(); else await d.accept(); });
+  await p2.goto('file://' + path.resolve(file));
+  const rec = (id, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST Dora', tool: 'Teams', kind: 'Prise en main', status: 'Oui', duration: dur });
+  await p2.setInputFiles('#file', { name: 'r.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 0), rec(2, null)])) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
+  let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent) }));
+  assert.ok(/aucune durée renseignée/.test(st.stats) === false, st.stats); // une durée 0 est connue
+  assert.deepStrictEqual(st.cells.sort(), ['0', '—']);
+  assert.ok(/sans durée/.test(st.stats) && /1 sans durée/.test(st.stats), st.stats);
+  n++; console.log('ok   navigateur : 0 et inconnue distingués (tableau « — », stats « 1 sans durée »)');
+  // Export CSV puis réimport à l'identique : aucune fiche ajoutée, aucune question
+  const dl = p2.waitForEvent('download'); await p2.click('#btnCsv'); const csvPath = await (await dl).path();
+  const exported = fs.readFileSync(csvPath);
+  dialogs.length = 0;
+  await p2.setInputFiles('#csvFile', { name: 'e.csv', mimeType: 'text/csv', buffer: exported });
+  await p2.waitForFunction(() => true); await p2.waitForTimeout(500);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 2);
+  assert.ok(!dialogs.some(d => d[0] === 'confirm'), JSON.stringify(dialogs)); assert.ok(/0 accompagnement\(s\) ajouté/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  n++; console.log('ok   navigateur : aller-retour CSV, réimport identique = 0 ajout, 0 question');
+  // Rapprochement ambigu : 2e CSV dont la seule différence est vide/0 sur une fiche absente
+  const mk = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Eric;Teams;Prise en main;' + dur + ';Oui\n';
+  await p2.setInputFiles('#csvFile', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('0')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 3);
+  dialogs.length = 0; answer = false; // Annuler = ignorer
+  await p2.setInputFiles('#csvFile', { name: 'b.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('')) });
+  await p2.waitForTimeout(500);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 3);
+  assert.ok(dialogs.some(d => d[0] === 'confirm' && /durée/.test(d[1])), JSON.stringify(dialogs));
+  assert.ok(/1 rapprochement\(s\) ambigu\(s\) : 0 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  dialogs.length = 0; answer = true; // OK = ajouter
+  await p2.setInputFiles('#csvFile', { name: 'b.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 4);
+  assert.ok(/1 rapprochement\(s\) ambigu\(s\) : 1 ajouté/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  n++; console.log('ok   navigateur : rapprochement vide/0 signalé, Annuler = ignoré, OK = ajouté');
+  // Saisie réelle : durée laissée vide -> inconnue (« — »), pas 0
+  await p2.fill('#colleague', 'DU TEST Fanny'); await p2.selectOption('#worker', { index: 1 }); await p2.selectOption('#tool', { index: 1 }); await p2.fill('#duration', ''); await p2.click('#btnSave');
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
+  assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[8].textContent), '—');
+  n++; console.log('ok   navigateur : saisie avec durée vide = inconnue');
+  // Toutes les durées inconnues
+  const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
+  await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });
+  await p3.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  const st3 = await p3.evaluate(() => document.querySelector('#stats').textContent);
+  assert.ok(/aucune durée renseignée \(1/.test(st3) && !/0 h/.test(st3), st3);
+  n++; console.log('ok   navigateur : aucune durée connue -> « aucune durée renseignée », pas « 0 h »');
   await b.close(); done();
 })().catch(e => { console.error('ECHEC', e.message); process.exit(1); });
 function done() { console.log(n + ' tests passés (' + path.basename(file) + ')'); }

@@ -89,4 +89,4 @@ Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 
 | Bloc | Décision | Verdict |
 |---|---|---|
-| AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex à valider avant le code | amendé |
+| AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 | amendé |

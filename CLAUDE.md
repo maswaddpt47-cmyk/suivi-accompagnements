@@ -35,14 +35,18 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Unité** : un enregistrement = un accompagnement (pas une personne).
 - **Population** : filtres courants (outil, résolu, recherche) sur les saisies
   du navigateur ; un collègue accompagné deux fois compte deux fois.
-- **Durée** : AG-001 tranché le 02/12/2026, option B (décision A du même jour
-  révisée par l'utilisateur) : durée vide = inconnue (`null`), les `0` déjà
-  enregistrés sont conservés. Pas encore codé : aujourd'hui vide = `0`, donc le
-  « temps passé » est un minimum. Règle de fusion à valider avant le code.
+- **Durée** : AG-001, option B (tranché le 02/12/2026, codé le même jour). Vide ou
+  illisible = inconnue (`null`, « — » à l'écran, cellule vide en CSV) ; un `0`
+  saisi ou déjà enregistré reste `0`. « Temps passé » = somme des durées
+  connues, avec « (n sans durée) » ; si aucune n'est connue : « aucune durée
+  renseignée ». Les anciens `0` restent ambigus (origine inconnue, aucune
+  reconstruction). Une ancienne version de la page lirait `null` comme 0.
 - **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur.
 - **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
-  nature, durée, résolu, suite, commentaire. Deux accompagnements réellement
-  identiques le même jour seraient fusionnés : sous-comptage possible.
+  nature, durée (`null` ≠ `0`), résolu, suite, commentaire. Si une ligne ne
+  diffère d'une fiche que par vide/`0`, l'import le signale et demande
+  confirmation (Annuler = ignorer). Deux accompagnements réellement identiques
+  le même jour sont fusionnés : sous-comptage possible.
 - Aucune diffusion à des élus ou à la hiérarchie à ce jour. Avant la première
   (règle 33), audit par une IA d'un autre éditeur (`chiffres-diffuses.md`).
 

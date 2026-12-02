@@ -217,7 +217,7 @@
       service:$('service').value.trim(), site:$('site').value.trim(),
       worker:pick('worker','workerOther'), role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
       tool:pick('tool','toolOther'), kind:pick('kind','kindOther'),
-      duration:parseInt($('duration').value,10)||0, status:$('status').value,
+      duration:dur($('duration').value), status:$('status').value,
       follow:$('follow').value.trim(), comment:$('comment').value.trim()
     };
     var isNew=!editId;
@@ -271,19 +271,21 @@
     var list=filtered();
     $('rows').innerHTML=list.map(function(r){
       return '<tr><td class="noprint act"><button class="edit" data-e="'+esc(r.id)+'">Modifier</button><button class="del" data-d="'+esc(r.id)+'">Supprimer</button></td><td>'+esc(fr(r.date))+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
-        '</td><td>'+esc(r.kind)+'</td><td>'+esc(r.duration)+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
+        '</td><td>'+esc(r.kind)+'</td><td>'+(r.duration==null?'—':esc(r.duration))+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
         '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td></tr>';
     }).join('');
     $('empty').style.display=data.length?'none':'';
 
     // stats
-    var colls=uniq('colleague').length, mins=data.reduce(function(a,r){return a+r.duration},0);
+    var colls=uniq('colleague').length, known=data.filter(function(r){return r.duration!=null}), nodur=data.length-known.length, mins=known.reduce(function(a,r){return a+r.duration},0);
     var ok=data.filter(function(r){return r.status==='Oui'}).length;
     var pend=data.filter(function(r){return r.status!=='Oui'}).length;
     $('stats').innerHTML=
       '<div class="stat"><b>'+data.length+'</b><span>accompagnements</span></div>'+
       '<div class="stat"><b>'+colls+'</b><span>collègues accompagnés</span></div>'+
-      '<div class="stat"><b>'+(Math.round(mins/6)/10)+' h</b><span>temps passé</span></div>'+
+      (data.length&&!known.length
+        ?'<div class="stat"><b>—</b><span>temps passé : aucune durée renseignée ('+nodur+' accompagnement(s))</span></div>'
+        :'<div class="stat"><b>'+(Math.round(mins/6)/10)+' h</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
       '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
       '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
     var by={}; data.forEach(function(r){by[r.tool]=(by[r.tool]||0)+1});
@@ -330,7 +332,7 @@
     if(!x||typeof x!=='object')return null;
     var id=Number(x.id), d=fixDate(x.date);
     if(!isFinite(id)||id<=0||!d||!String(x.colleague==null?'':x.colleague).trim())return null;
-    var r={id:id,date:d,duration:Math.max(0,parseInt(x.duration,10)||0)};
+    var r={id:id,date:d,duration:dur(x.duration)};
     ['worker','colleague','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=String(x[k]==null?'':x[k]).trim()});
     var st=nz(x.status);
     r.status=st==='oui'?'Oui':(st==='non'?'Non':'En cours');
@@ -385,6 +387,9 @@
     if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
     return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
   }
+  // Durée : vide ou illisible = inconnue (null), jamais 0 ; un 0 saisi reste 0 (AG-001, option B).
+  function dur(v){if(v==null||String(v).trim()==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,n)}
+  function keyNoDur(r){var c={};for(var k in r)c[k]=r[k];c.duration='';return keyOf(c)}
   function keyOf(r){return [r.date,r.worker,r.colleague,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].join('|').toLowerCase()}
   // </csvlib>
   function readText(f){
@@ -404,8 +409,10 @@
     var inp=this, files=Array.prototype.slice.call(inp.files);
     if(!files.length)return;
     Promise.all(files.map(readText)).then(function(texts){
-      var keys={}, add=0, dup=0, bad=0, seq=0;
-      data.forEach(function(r){keys[keyOf(r)]=1});
+      var keys={}, byNd={}, amb=[], add=0, dup=0, bad=0, seq=0;
+      function isAmb(d,e){return (d===null&&e===0)||(d===0&&e===null)}
+      function put(r){keys[keyOf(r)]=1;(byNd[keyNoDur(r)]=byNd[keyNoDur(r)]||[]).push(r.duration);r.id=Date.now()+(seq++);data.push(r);add++}
+      data.forEach(function(r){keys[keyOf(r)]=1;(byNd[keyNoDur(r)]=byNd[keyNoDur(r)]||[]).push(r.duration)});
       texts.forEach(function(t){
         var rows=parseCSV(t);
         if(rows.length<2){bad++;return}
@@ -417,17 +424,22 @@
           cols.forEach(function(k,i){if(k)r[k]=(cells[i]||'').trim()});
           r.date=fixDate(r.date);
           if(!r.date||!r.colleague){bad++;return}
-          r.duration=parseInt(r.duration,10)||0;
+          r.duration=dur(r.duration);
           var st=nz(r.status);
           r.status=(st===''||st==='oui')?'Oui':(st==='non'?'Non':'En cours');
           ['worker','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=r[k]||''});
           var key=keyOf(r);
           if(keys[key]){dup++;return}
-          keys[key]=1; r.id=Date.now()+(seq++); data.push(r); add++;
+          if((byNd[keyNoDur(r)]||[]).some(function(d){return isAmb(d,r.duration)})){amb.push(r);return}
+          put(r);
         });
       });
+      var ambAdded=0;
+      if(amb.length&&confirm(amb.length+' ligne(s) ne diffèrent d\'une fiche existante que par la durée (vide / 0). Les ajouter quand même ?\nOK = ajouter, Annuler = ignorer.')){
+        amb.forEach(function(r){if(!keys[keyOf(r)]){put(r);ambAdded++}});
+      }
       save(); render();
-      alert(add+' accompagnement(s) ajouté(s), '+dup+' doublon(s) ignoré(s), '+bad+' ligne(s) invalide(s).');
+      alert(add+' accompagnement(s) ajouté(s), '+dup+' doublon(s) ignoré(s), '+bad+' ligne(s) invalide(s).'+(amb.length?' '+amb.length+' rapprochement(s) ambigu(s) : '+ambAdded+' ajouté(s), '+(amb.length-ambAdded)+' ignoré(s).':''));
     });
     inp.value='';
   });
