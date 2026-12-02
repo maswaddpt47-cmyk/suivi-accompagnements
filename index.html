@@ -100,6 +100,7 @@
     </div>
     <div class="actions">
       <button type="submit" id="btnSave">Enregistrer</button>
+      <button type="button" class="sec" id="btnReset">Réinitialiser le formulaire</button>
       <button type="button" class="sec" id="btnCancel" style="display:none">Annuler la modification</button>
     </div>
   </form>
@@ -227,6 +228,7 @@
     }
   });
   $('btnCancel').addEventListener('click',resetForm);
+  $('btnReset').addEventListener('click',resetForm);
 
   function startEdit(id){
     var r=data.filter(function(x){return x.id===id})[0]; if(!r)return;
