@@ -41,6 +41,10 @@
   .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}
   .warn{background:#fff4e0;border:1px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:12px}
   .muted{color:#667;font-size:12px}
+  .lk h3{font-size:14px;margin:10px 0 4px;color:var(--c1)}
+  .lk ul{margin:0;padding-left:20px}
+  .lk li{margin:3px 0}
+  details summary{cursor:pointer;font-weight:600;color:var(--c1);margin:8px 0}
   @media(max-width:600px){.filters{grid-template-columns:1fr}}
   @media print{header button,.noprint,.actions{display:none}}
 </style>
@@ -97,6 +101,28 @@
       <button type="button" class="sec" id="btnCancel" style="display:none">Annuler la modification</button>
     </div>
   </form>
+</section>
+
+<section>
+  <h2>Boîte à outils</h2>
+  <p class="muted">Liens utiles pour les interventions (documents du cloud interne, procédures…).</p>
+  <div id="links" class="lk"></div>
+  <details class="noprint">
+    <summary>Ajouter un lien</summary>
+    <div class="grid">
+      <div><label for="lkTitle">Titre</label><input id="lkTitle" placeholder="ex : Guide vote électronique"></div>
+      <div><label for="lkUrl">Lien (adresse complète)</label><input type="url" id="lkUrl" placeholder="https://…"></div>
+      <div><label for="lkCat">Catégorie</label><input id="lkCat" list="dlCat" placeholder="ex : Mail pro"><datalist id="dlCat"></datalist></div>
+      <div><label for="lkNote">Note (facultatif)</label><input id="lkNote"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnAddLink">Ajouter le lien</button>
+      <button type="button" class="sec" id="btnLinksExport">Exporter mes liens</button>
+      <button type="button" class="sec" id="btnLinksImport">Importer des liens</button>
+      <input type="file" id="linksFile" accept=".json,application/json" style="display:none">
+    </div>
+    <p class="muted">Les liens ajoutés ici restent sur ce poste. Les liens « partagés » viennent du fichier commun et sont visibles par tous.</p>
+  </details>
 </section>
 
 <section>
@@ -311,7 +337,62 @@
     rd.readAsText(f); this.value='';
   });
 
-  resetForm(); render();
+  // ---- Boîte à outils ----
+  var LKEY='accompagnements_liens', shared=[], mine=loadLinks();
+  function loadLinks(){try{return JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){return []}}
+  function saveLinks(){try{localStorage.setItem(LKEY,JSON.stringify(mine))}catch(e){alert('Sauvegarde impossible dans ce navigateur.')}}
+  function okUrl(u){return /^https?:\/\//i.test(String(u||'').trim())}
+  function renderLinks(){
+    var all=shared.map(function(l){return {l:l,s:1}}).concat(mine.map(function(l,i){return {l:l,s:0,i:i}}));
+    var cats={}; all.forEach(function(x){var c=x.l.cat||'Divers';(cats[c]=cats[c]||[]).push(x)});
+    $('dlCat').innerHTML=Object.keys(cats).sort().map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+    if(!all.length){$('links').innerHTML='<p class="muted">Aucun lien pour le moment.</p>';return}
+    $('links').innerHTML=Object.keys(cats).sort().map(function(c){
+      return '<h3>'+esc(c)+'</h3><ul>'+cats[c].map(function(x){
+        return '<li><a href="'+esc(x.l.url)+'" target="_blank" rel="noopener">'+esc(x.l.title||x.l.url)+'</a>'+
+          (x.l.note?' <span class="muted">· '+esc(x.l.note)+'</span>':'')+
+          (x.s?' <span class="muted">(partagé)</span>':' <button class="del noprint" data-ld="'+x.i+'">Suppr.</button>')+'</li>';
+      }).join('')+'</ul>';
+    }).join('');
+  }
+  $('btnAddLink').addEventListener('click',function(){
+    var t=$('lkTitle').value.trim(), u=$('lkUrl').value.trim();
+    if(!t||!okUrl(u)){alert('Renseigne un titre et une adresse commençant par http:// ou https://');return}
+    mine.push({title:t,url:u,cat:$('lkCat').value.trim(),note:$('lkNote').value.trim()});
+    saveLinks(); ['lkTitle','lkUrl','lkNote'].forEach(function(k){$(k).value=''}); renderLinks();
+  });
+  $('links').addEventListener('click',function(e){
+    var i=e.target.dataset&&e.target.dataset.ld; if(i==null)return;
+    if(!confirm('Supprimer ce lien ?'))return;
+    mine.splice(+i,1); saveLinks(); renderLinks();
+  });
+  $('btnLinksExport').addEventListener('click',function(){
+    var blob=new Blob([JSON.stringify(mine,null,1)],{type:'application/json'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='liens_'+today()+'.json'; document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  });
+  $('btnLinksImport').addEventListener('click',function(){$('linksFile').click()});
+  $('linksFile').addEventListener('change',function(){
+    var f=this.files[0]; if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var inc=JSON.parse(rd.result); if(!Array.isArray(inc))throw 0;
+        var urls={}; mine.forEach(function(l){urls[l.url]=1});
+        var add=inc.filter(function(l){return l&&okUrl(l.url)&&!urls[l.url]});
+        mine=mine.concat(add); saveLinks(); renderLinks();
+        alert(add.length+' lien(s) importé(s).');
+      }catch(e){alert('Fichier de liens invalide.')}
+    };
+    rd.readAsText(f); this.value='';
+  });
+  try{
+    fetch('liens.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(a){
+      shared=(Array.isArray(a)?a:[]).filter(function(l){return l&&okUrl(l.url)}); renderLinks();
+    }).catch(function(){});
+  }catch(e){}
+
+  resetForm(); render(); renderLinks();
 })();
 </script>
 </body>
