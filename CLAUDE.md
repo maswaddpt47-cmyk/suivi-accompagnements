@@ -33,8 +33,10 @@ chaque push, plus le contrôle manuel du parcours touché avec un jeu fictif.
 
 L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Unité** : un enregistrement = un accompagnement (pas une personne).
-- **Population** : filtres courants (outil, résolu, recherche) sur les saisies
-  du navigateur ; un collègue accompagné deux fois compte deux fois.
+- **Population** : les cartes de statistiques portent sur **toutes** les saisies du
+  navigateur ; les filtres (outil, résolu, recherche) ne visent que le tableau et
+  l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
+  compte deux fois.
 - **Durée** : AG-001, option B (tranché le 02/12/2026, codé le même jour). Vide ou
   illisible = inconnue (`null`, « — » à l'écran, cellule vide en CSV) ; un `0`
   saisi ou déjà enregistré reste `0`. « Temps passé » = somme des durées
@@ -45,7 +47,7 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
   nature, durée (`null` ≠ `0`), résolu, suite, commentaire. Si une ligne ne
   diffère d'une fiche que par vide/`0`, l'import le signale et demande
-  confirmation (Annuler = ignorer). Deux accompagnements réellement identiques
+  confirmation **ligne par ligne**, avec repère date/collègue/outil (Annuler = ignorer). Deux accompagnements réellement identiques
   le même jour sont fusionnés : sous-comptage possible.
 - Aucune diffusion à des élus ou à la hiérarchie à ce jour. Avant la première
   (règle 33), audit par une IA d'un autre éditeur (`chiffres-diffuses.md`).

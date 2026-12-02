@@ -89,7 +89,7 @@ Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 
 | Bloc | Décision | Verdict |
 |---|---|---|
-| AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 | amendé |
+| AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 ; livraison amendée par Codex : une question par ligne ambiguë (corrigé), cartes sur toutes les saisies (option a, `CLAUDE.md` corrigé) | amendé |
 
 ### Réponse — Codex — AG-001, livraison — 02/12/2026
 **Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a1e478b`

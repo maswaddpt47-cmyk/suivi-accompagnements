@@ -435,9 +435,13 @@
         });
       });
       var ambAdded=0;
-      if(amb.length&&confirm(amb.length+' ligne(s) ne diffèrent d\'une fiche existante que par la durée (vide / 0). Les ajouter quand même ?\nOK = ajouter, Annuler = ignorer.')){
-        amb.forEach(function(r){if(!keys[keyOf(r)]){put(r);ambAdded++}});
+      function askAmb(r){
+        return confirm('Ligne ambiguë : '+fr(r.date)+' · '+r.colleague+' · '+(r.tool||'outil non renseigné')+'\nSeule la durée diffère d\'une fiche existante (vide / 0).\nDurée importée : '+(r.duration===null?'vide (la fiche existante a 0 min)':r.duration+' min (la fiche existante est sans durée)')+'.\nAjouter quand même ? OK = ajouter, Annuler = ignorer.');
       }
+      amb.forEach(function(r){
+        if(keys[keyOf(r)])return;
+        if(askAmb(r)){put(r);ambAdded++}
+      });
       save(); render();
       alert(add+' accompagnement(s) ajouté(s), '+dup+' doublon(s) ignoré(s), '+bad+' ligne(s) invalide(s).'+(amb.length?' '+amb.length+' rapprochement(s) ambigu(s) : '+ambAdded+' ajouté(s), '+(amb.length-ambAdded)+' ignoré(s).':''));
     });

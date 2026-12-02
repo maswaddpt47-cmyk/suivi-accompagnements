@@ -98,8 +98,8 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(r, { pwned: null, imgs: 0, txt: true }); assert.ok(/1 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(msg), msg);
   n++; console.log('ok   navigateur : import CSV, HTML affiché comme texte, doublon ignoré');
   // Option B (AG-001) : null/0, rapprochement ambigu, stats, aller-retour
-  const p2 = await b.newPage(); const dialogs = []; let answer = true;
-  p2.on('dialog', async d => { dialogs.push([d.type(), d.message()]); if (d.type() === 'confirm' && !answer) await d.dismiss(); else await d.accept(); });
+  const p2 = await b.newPage(); const dialogs = []; let answer = true; const answers = [];
+  p2.on('dialog', async d => { dialogs.push([d.type(), d.message()]); if (d.type() === 'confirm' && !(answers.length ? answers.shift() : answer)) await d.dismiss(); else await d.accept(); });
   await p2.goto('file://' + path.resolve(file));
   const rec = (id, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST Dora', tool: 'Teams', kind: 'Prise en main', status: 'Oui', duration: dur });
   await p2.setInputFiles('#file', { name: 'r.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 0), rec(2, null)])) });
@@ -138,6 +138,29 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
   assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[8].textContent), '—');
   n++; console.log('ok   navigateur : saisie avec durée vide = inconnue');
+  // Deux rapprochements dans un même CSV : une question par ligne, repère de ligne, choix indépendants
+  const mk2 = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Gina;Teams;Prise en main;' + dur + ';Oui\n01/12/2026;DU TEST Hugo;Teams;Prise en main;' + dur + ';Oui\n';
+  await p2.setInputFiles('#csvFile', { name: 'c.csv', mimeType: 'text/csv', buffer: Buffer.from(mk2('0')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 7);
+  dialogs.length = 0; answers.push(true, false);
+  await p2.setInputFiles('#csvFile', { name: 'd.csv', mimeType: 'text/csv', buffer: Buffer.from(mk2('')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 8);
+  const conf = dialogs.filter(d => d[0] === 'confirm');
+  assert.strictEqual(conf.length, 2, JSON.stringify(dialogs));
+  assert.ok(/DU TEST Gina/.test(conf[0][1]) && /DU TEST Hugo/.test(conf[1][1]), JSON.stringify(conf));
+  assert.ok(/2 rapprochement\(s\) ambigu\(s\) : 1 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  assert.deepStrictEqual(await p2.evaluate(() => ['Gina', 'Hugo'].map(n => [...document.querySelectorAll('#rows tr')].filter(tr => tr.textContent.includes('DU TEST ' + n)).length)), [2, 1]);
+  n++; console.log('ok   navigateur : deux rapprochements = deux questions avec repère, un seul accepté');
+  // La même ligne ambiguë deux fois dans un CSV : une seule question, un seul ajout
+  const mk3 = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Ines;Teams;Prise en main;' + dur + ';Oui\n' + (dur === '' ? '01/12/2026;DU TEST Ines;Teams;Prise en main;;Oui\n' : '');
+  await p2.setInputFiles('#csvFile', { name: 'e1.csv', mimeType: 'text/csv', buffer: Buffer.from(mk3('0')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 9);
+  dialogs.length = 0;
+  await p2.setInputFiles('#csvFile', { name: 'e2.csv', mimeType: 'text/csv', buffer: Buffer.from(mk3('')) });
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 10);
+  assert.strictEqual(dialogs.filter(d => d[0] === 'confirm').length, 1, JSON.stringify(dialogs));
+  assert.ok(/2 rapprochement\(s\) ambigu\(s\) : 1 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  n++; console.log('ok   navigateur : ligne ambiguë répétée dans le CSV = une question, un ajout');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });
