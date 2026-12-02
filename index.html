@@ -383,9 +383,13 @@
   }
   function fixDate(v){
     v=String(v||'').trim();
-    var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
-    if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
-    return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+    var y,mo,d,m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    if(m){d=+m[1];mo=+m[2];y=+m[3]}
+    else if((m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v))){y=+m[1];mo=+m[2];d=+m[3]}
+    else return '';
+    var t=new Date(Date.UTC(y,mo-1,d));
+    if(t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return '';
+    return ('000'+y).slice(-4)+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);
   }
   // Durée : vide ou illisible = inconnue (null), jamais 0 ; un 0 saisi reste 0 (AG-001, option B).
   function dur(v){if(v==null||String(v).trim()==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,n)}

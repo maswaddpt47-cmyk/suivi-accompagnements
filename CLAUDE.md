@@ -43,7 +43,7 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
   connues, avec « (n sans durée) » ; si aucune n'est connue : « aucune durée
   renseignée ». Les anciens `0` restent ambigus (origine inconnue, aucune
   reconstruction). Une ancienne version de la page lirait `null` comme 0.
-- **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur.
+- **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur ; à l'import et à la restauration, une date impossible (31/02) est refusée.
 - **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
   nature, durée (`null` ≠ `0`), résolu, suite, commentaire. Si une ligne ne
   diffère d'une fiche que par vide/`0`, l'import le signale et demande

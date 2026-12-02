@@ -13,8 +13,6 @@ Chaque décision à trancher est candidate à un bloc.
    corrigé. À trancher par l'utilisateur : clôture d'AG-001. Clé de doublon sans
    `service`/`site`/`id` : bloc distinct ensuite.
 2. Tests des calculs de stats (total, taux, barres) : non couverts.
-   `fixDate` accepte des dates impossibles (`31/02/2026`, `2026-13-45`) : défaut
-   démontré, correctif à faire (import seulement, pas de changement de format).
 3. Ajouter le projet au tableau « Projets consommateurs » de MD-LIB (accord requis).
 
 ## Acquis vérifiés
@@ -22,9 +20,11 @@ Chaque décision à trancher est candidate à un bloc.
   exploitable (date/durée/statut/id non contrôlés), corrigée. Preuve
   navigateur : JSON piégé fictif, `window.PWNED` = 1 avant, absent après ;
   l'enregistrement valide est conservé, 2 invalides ignorés et signalés.
-  Tests : `tests/test.js` (19 tests, base verte). Mutations du 02/12/2026 : code B
+  Tests : `tests/test.js` (22 tests, base verte). Mutations du 02/12/2026 : code B
   14 rejetées sur 15 (survivant équivalent : `a+null` = `a`), correctif ligne par
-  ligne 5 sur 5 après ajout d'un test ; l'ancienne version échoue au nouveau test. Non couvert : calcul du taux de résolution et des barres.
+  ligne 5 sur 5 après ajout d'un test ; l'ancienne version échoue au nouveau test.
+  `fixDate` : calendrier validé (02/12/2026), 6 mutations rejetées sur 7, le survivant
+  (contrôle du mois) est redondant avec ceux de l'année et du jour. Non couvert : calcul du taux de résolution et des barres.
 
 ## Invariants
 - Données en `localStorage` (`accompagnements_v1`) : sauvegarde = export JSON/CSV.

@@ -24,6 +24,16 @@ t('fixDate : JJ/MM/AAAA, ISO, invalide', () => {
   assert.strictEqual(lib.fixDate('<img src=x>'), '');
   assert.strictEqual(lib.fixDate(''), '');
 });
+t('fixDate : dates impossibles refusées, bissextile et fins de mois acceptés', () => {
+  ['31/02/2026', '2026-02-31', '29/02/2026', '2026-13-01', '2026-00-10', '32/01/2026', '00/01/2026', '31/04/2026', '0/0/0000', '01/01/0050'].forEach(v => assert.strictEqual(lib.fixDate(v), '', v));
+  assert.strictEqual(lib.fixDate('29/02/2028'), '2028-02-29');
+  assert.strictEqual(lib.fixDate('2028-02-29'), '2028-02-29');
+  assert.strictEqual(lib.fixDate('31/12/2026'), '2026-12-31');
+  assert.strictEqual(lib.fixDate(' 1/1/2026 '), '2026-01-01');
+});
+t('cleanRec : date impossible rejetée', () => {
+  assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-02-31', colleague: 'B' }), null);
+});
 t('parseCSV : séparateur ; guillemets, "" , retour ligne interne, BOM, CRLF', () => {
   const r = lib.parseCSV('﻿"Date";"Commentaire"\r\n"01/12/2026";"a;b ""cité""\nligne 2"\r\n');
   assert.deepStrictEqual(r, [['Date', 'Commentaire'], ['01/12/2026', 'a;b "cité"\nligne 2']]);
@@ -161,6 +171,13 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.strictEqual(dialogs.filter(d => d[0] === 'confirm').length, 1, JSON.stringify(dialogs));
   assert.ok(/2 rapprochement\(s\) ambigu\(s\) : 1 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : ligne ambiguë répétée dans le CSV = une question, un ajout');
+  // Import CSV : date impossible = ligne invalide, rien d'ajouté
+  dialogs.length = 0;
+  await p2.setInputFiles('#csvFile', { name: 'f.csv', mimeType: 'text/csv', buffer: Buffer.from('Date;Collègue\n31/02/2026;DU TEST Jade\n') });
+  await p2.waitForTimeout(500);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 10);
+  assert.ok(/0 accompagnement\(s\) ajouté\(s\), 0 doublon\(s\) ignoré\(s\), 1 ligne\(s\) invalide/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
+  n++; console.log('ok   navigateur : import CSV, 31/02/2026 compté invalide');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });
