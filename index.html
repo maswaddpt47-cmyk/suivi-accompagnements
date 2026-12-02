@@ -57,7 +57,8 @@
   <form id="f">
     <div class="grid">
       <div><label for="date">Date</label><input type="date" id="date" required></div>
-      <div><label for="worker">Intervenant (CoNum)</label><select id="worker" required><option value="">— Choisir —</option><option>Caroline Montoux-Parthenay</option><option>Corentin Tual</option><option>Cynthia Pineau</option><option>Eva Capelle</option><option>Michel Aswad</option></select></div>
+      <div><label for="worker">Intervenant (CoNum)</label><select id="worker" required><option value="">— Choisir —</option><option>Caroline Montoux-Parthenay</option><option>Corentin Tual</option><option>Cynthia Pineau</option><option>Eva Capelle</option><option>Michel Aswad</option><option>Autre</option></select></div>
+      <div id="workerOtherBox" style="display:none"><label for="workerOther">Précise l'intervenant</label><input id="workerOther"></div>
       <div><label for="colleague">Collègue</label><input id="colleague" list="dlColl" required placeholder="Nom Prénom"><datalist id="dlColl"></datalist></div>
       <div><label for="role">Fonction</label><input id="role" placeholder="ex : Assistante RH"></div>
       <div><label for="service">Service / Direction</label><input id="service" list="dlServ"><datalist id="dlServ"></datalist></div>
@@ -145,7 +146,7 @@
 
   function resetForm(){
     $('f').reset(); $('date').value=today(); $('duration').value=15; syncOther();
-    try{$('worker').value=localStorage.getItem('accompagnements_worker')||''}catch(e){}
+    try{setPick('worker','workerOther',localStorage.getItem('accompagnements_worker')||'')}catch(e){}
     editId=null; $('formTitle').textContent='Nouvel accompagnement';
     $('btnSave').textContent='Enregistrer'; $('btnCancel').style.display='none';
   }
@@ -153,8 +154,11 @@
   function syncOther(){
     $('toolOtherBox').style.display=$('tool').value==='Autre'?'':'none';
     $('kindOtherBox').style.display=$('kind').value==='Autre'?'':'none';
+    $('workerOtherBox').style.display=$('worker').value==='Autre'?'':'none';
   }
-  $('worker').addEventListener('change',function(){try{localStorage.setItem('accompagnements_worker',this.value)}catch(e){}});
+  function saveWorker(){try{localStorage.setItem('accompagnements_worker',pick('worker','workerOther'))}catch(e){}}
+  $('worker').addEventListener('change',function(){syncOther();saveWorker();if(this.value==='Autre')$('workerOther').focus()});
+  $('workerOther').addEventListener('input',saveWorker);
   $('tool').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('toolOther').focus()});
   $('kind').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('kindOther').focus()});
   function pick(selId,otherId){
@@ -180,7 +184,7 @@
     var rec={
       id:editId||Date.now(), date:$('date').value, colleague:$('colleague').value.trim(),
       service:$('service').value.trim(), site:$('site').value.trim(),
-      worker:$('worker').value, role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
+      worker:pick('worker','workerOther'), role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
       tool:pick('tool','toolOther'), kind:pick('kind','kindOther'),
       duration:parseInt($('duration').value,10)||0, status:$('status').value,
       follow:$('follow').value.trim(), comment:$('comment').value.trim()
@@ -199,8 +203,8 @@
   function startEdit(id){
     var r=data.filter(function(x){return x.id===id})[0]; if(!r)return;
     editId=id;
-    ['date','worker','colleague','role','service','site','phone','email','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
-    setPick('tool','toolOther',r.tool); setPick('kind','kindOther',r.kind);
+    ['date','colleague','role','service','site','phone','email','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
+    setPick('tool','toolOther',r.tool); setPick('kind','kindOther',r.kind); setPick('worker','workerOther',r.worker);
     $('formTitle').textContent='Modifier un accompagnement';
     $('btnSave').textContent='Mettre à jour'; $('btnCancel').style.display='';
     window.scrollTo({top:0,behavior:'smooth'});
