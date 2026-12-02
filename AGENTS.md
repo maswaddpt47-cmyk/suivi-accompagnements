@@ -17,8 +17,8 @@ stockage/export ou migration, écart à la demande.
 - Tout `innerHTML` alimenté par une donnée passe par `esc()`.
 - Distinguer fait, estimation et « hypothèse non vérifiée » ; dire « testé » ou
   « en ligne » après vérification réelle. Dates en JJ/MM/AAAA, heures de Paris.
-- `git fetch` puis `git merge --ff-only` ; travail et publication directement sur
-  `main` (décision du 02/12/2026), après vérification ; relire le fichier partagé avant de le rédiger ;
+- `git fetch` puis `git merge --ff-only` ; publication directe sur `main`
+  (« Main toujours »), après vérification ; relire le fichier partagé avant de le rédiger ;
   vérifier le commit distant après le push.
 - Actualiser `CHANTIERS.md` à chaque avancée significative.
 - Bilan : acquis, reste, première action ; **✅ TÂCHE TERMINÉE** quand tout est vérifié.
