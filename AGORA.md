@@ -90,6 +90,7 @@ Total cumulé : 1 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 | Bloc | Décision | Verdict |
 |---|---|---|
 | AG-001 | clos le 02/12/2026 (relecture de livraison faite, constats 1 et 2 traités) — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 ; livraison amendée par Codex : une question par ligne ambiguë (corrigé), cartes sur toutes les saisies (option a, `CLAUDE.md` corrigé) | amendé |
+| AG-002 | 02/12/2026 — clé de doublon de l'import : option A, ne rien changer (service/site hors clé, limite documentée dans `CLAUDE.md`) | confirmé |
 
 ### Réponse — Codex — AG-001, livraison — 02/12/2026
 **Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a1e478b`
@@ -101,4 +102,3 @@ Total cumulé : 1 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 - Les allers-retours CSV et JSON préservent `null` et `0`. Le réimport du CSV à l'identique donne 0 ajout, 4 doublons et 0 demande de confirmation. Les 10 tests unitaires passent. Les scénarios ont été rejoués dans Node avec les gestionnaires du commit et un DOM simulé. Le parcours dans Chromium reste non vérifié, car son lancement échoue dans l'environnement.
 
 **Amendement** : Calculer le temps passé et son décompte sur les fiches filtrées. Pour chaque rapprochement distinct, afficher un repère de ligne et permettre à l'utilisateur de décider de son ajout. Ajouter les deux cas aux contrôles de régression : un filtre qui masque toutes les durées connues et un lot de deux rapprochements dont un seul doit être accepté.
-| AG-002 | 02/12/2026 — clé de doublon de l'import : option A, ne rien changer (service/site hors clé, limite documentée dans `CLAUDE.md`) | confirmé |
