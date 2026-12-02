@@ -47,8 +47,12 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
   nature, durée (`null` ≠ `0`), résolu, suite, commentaire. Si une ligne ne
   diffère d'une fiche que par vide/`0`, l'import le signale et demande
-  confirmation **ligne par ligne**, avec repère date/collègue/outil (Annuler = ignorer). Deux accompagnements réellement identiques
-  le même jour sont fusionnés : sous-comptage possible.
+  confirmation **ligne par ligne**, avec repère date/collègue/outil (Annuler = ignorer).
+  Limite connue (AG-002, option A, 02/12/2026) : service et site ne font pas partie
+  de la clé. Deux accompagnements distincts qui ne diffèrent que par là, ou deux
+  réellement identiques le même jour, sont fusionnés (sous-comptage possible) ;
+  réimporter une fiche dont seuls service/site ont été corrigés l'ignore. Rouvrir
+  (nouveau bloc) si un doublon manqué ou un sous-comptage est constaté en usage réel.
 - Aucune diffusion à des élus ou à la hiérarchie à ce jour. Avant la première
   (règle 33), audit par une IA d'un autre éditeur (`chiffres-diffuses.md`).
 

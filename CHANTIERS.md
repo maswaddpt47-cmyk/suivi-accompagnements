@@ -7,9 +7,8 @@ AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.
 
 ## Reste à faire (ordre recommandé)
-1. AG-001 **clos le 02/12/2026** (livré `a1e478b`, corrigé `e1e4ccf`). **AG-002** ouvert :
-   clé de doublon (service/site/id), option A recommandée ; relais Codex à faire,
-   rien n'est codé.
+1. AG-001 et AG-002 **clos le 02/12/2026** (AG-002 : option A, aucun code, limite
+   consignée dans `CLAUDE.md`). Aucun bloc ouvert.
 2. (fait) Tests des cartes et barres : voir « Acquis vérifiés ».
 3. Ligne ajoutée au tableau des projets de MD-LIB le 02/12/2026 (branche
    `ccr-1f096001-u3ihod`, PR en brouillon : à merger). Test d'auto-suffisance AGORA :

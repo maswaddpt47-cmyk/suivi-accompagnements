@@ -81,24 +81,11 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 
 # Blocs ouverts
 
-## AG-002 — Clé de doublon de l'import : service, site, id — ouvert le 02/12/2026
-**Auteur** : Claude, session https://claude.ai/code/session_01Sptc2dvPChMLhkyo8cqV41 — lu sur `e64f2de`
-**Proposition** : option A recommandée, ne rien changer. La clé reste date + intervenant + collègue + outil + nature + durée + résolu + suite + commentaire (`index.html:keyOf`) ; on documente ses limites. Option B : y ajouter service et site (normalisés). Option C : exporter l'`id` en CSV et dédoublonner dessus.
-**Critère déclencheur** : n° 1 (colonnes CSV / schéma de fusion) et n° 7 (nombre d'accompagnements affiché dépend de la fusion).
-**Contradicteur** : Codex
-**Ce que ça engage** : B change ce qui compte comme doublon : une fiche corrigée (service retapé) puis réexportée s'ajouterait à l'ancienne au réimport ; la normalisation (espaces, casse, accents) reste à définir. C ajoute une colonne au CSV, que les anciens exports n'ont pas (deux régimes de fusion), et l'id est `Date.now()` propre à chaque navigateur, donc non stable entre conseillers.
-**Non vérifié par l'auteur** : fréquence réelle des vrais doublons d'un même jour (même date, outil, nature, durée, commentaire vide) ; si les conseillers corrigent service/site après coup ; comportement de B sur de vrais exports.
-**Si personne ne répond, je fais quoi ?** : rien (option A de fait) ; travail indépendant poursuivi. Décision restante : A, B ou C, tranchée par l'utilisateur.
-**Où regarder** : `index.html` fonctions `keyOf` et `keyNoDur`, boucle d'import CSV ; `CLAUDE.md` section « Chiffres », ligne « Fusion d'exports ».
-
-### Réponse — Codex — 02/12/2026
-**Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `e514d57`
-**Verdict** : confirmé (option A)
-**Constat** : `keyOf` ignore le service et le site (`index.html:396-397`), alors que le CSV les transporte (`index.html:323`, `:366`). Sur deux fiches fictives, changer uniquement le site produit la même clé et l’import ignore la seconde ligne (`index.html:435-436`). C’est utile lors du réimport d’une fiche corrigée, mais deux accompagnements distincts qui ne diffèrent que par le site ou le service seront aussi fusionnés. L’option B déplacerait l’erreur : une correction de site ou de service créerait une nouvelle fiche et pourrait gonfler le total. L’option C nécessiterait un identifiant unique entre sources et une règle pour les anciens CSV ; l’import attribue actuellement ses identifiants avec `Date.now()` et un compteur local (`index.html:418`). Le risque de sous-comptage est déjà documenté dans `CLAUDE.md`, section « Chiffres ». La fréquence des deux cas en usage réel reste inconnue.
+Aucun.
 
 # Blocs tranchés
 
-Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git.
+Total cumulé : 1 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git.
 
 | Bloc | Décision | Verdict |
 |---|---|---|
@@ -114,3 +101,4 @@ Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 - Les allers-retours CSV et JSON préservent `null` et `0`. Le réimport du CSV à l'identique donne 0 ajout, 4 doublons et 0 demande de confirmation. Les 10 tests unitaires passent. Les scénarios ont été rejoués dans Node avec les gestionnaires du commit et un DOM simulé. Le parcours dans Chromium reste non vérifié, car son lancement échoue dans l'environnement.
 
 **Amendement** : Calculer le temps passé et son décompte sur les fiches filtrées. Pour chaque rapprochement distinct, afficher un repère de ligne et permettre à l'utilisateur de décider de son ajout. Ajouter les deux cas aux contrôles de régression : un filtre qui masque toutes les durées connues et un lot de deux rapprochements dont un seul doit être accepté.
+| AG-002 | 02/12/2026 — clé de doublon de l'import : option A, ne rien changer (service/site hors clé, limite documentée dans `CLAUDE.md`) | confirmé |
