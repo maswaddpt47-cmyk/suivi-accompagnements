@@ -7,7 +7,9 @@ AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.
 
 ## Reste à faire (ordre recommandé)
-1. Durée : AG-001 tranché le 02/12/2026, option A (on garde 0). Clé de doublon de l'import sans `service`/`site`/`id` : à examiner ensuite (bloc distinct).
+1. Durée : AG-001 tranché le 02/12/2026, option B (A publiée puis révisée le
+   même jour). À coder après validation de la règle de fusion (null vs `0` dans
+   `keyOf`, rapprochement ambigu à confirmer) ; contrôles de Codex à rejouer. Clé de doublon de l'import sans `service`/`site`/`id` : à examiner ensuite (bloc distinct).
 2. Tests des calculs de stats (total, taux, barres) : non couverts.
    `fixDate` accepte des dates impossibles (`31/02/2026`, `2026-13-45`) : défaut
    démontré, correctif à faire (import seulement, pas de changement de format).

@@ -89,5 +89,4 @@ Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git
 
 | Bloc | Décision | Verdict |
 |---|---|---|
-| AG-001 | 02/12/2026 — durée vide : option A, on garde 0 (temps passé = minimum) | amendé |
-
+| AG-001 | 02/12/2026 — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex à valider avant le code | amendé |

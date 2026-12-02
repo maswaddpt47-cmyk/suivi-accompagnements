@@ -35,9 +35,10 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Unité** : un enregistrement = un accompagnement (pas une personne).
 - **Population** : filtres courants (outil, résolu, recherche) sur les saisies
   du navigateur ; un collègue accompagné deux fois compte deux fois.
-- **Durée** : minutes saisies, `0` si non renseignée. Décision AG-001 du
-  02/12/2026 : option A, on garde 0 ; le « temps passé » est un minimum, à dire
-  ainsi avant toute diffusion.
+- **Durée** : AG-001 tranché le 02/12/2026, option B (décision A du même jour
+  révisée par l'utilisateur) : durée vide = inconnue (`null`), les `0` déjà
+  enregistrés sont conservés. Pas encore codé : aujourd'hui vide = `0`, donc le
+  « temps passé » est un minimum. Règle de fusion à valider avant le code.
 - **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur.
 - **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
   nature, durée, résolu, suite, commentaire. Deux accompagnements réellement
