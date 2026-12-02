@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des accompagnements numériques</title>
+<style>
+  :root{--c1:#1f4e8c;--c2:#e8eff8;--ok:#2e7d32;--warn:#e08a00;--ko:#c62828;--bd:#d0d7e2;--tx:#1d2733}
+  *{box-sizing:border-box}
+  body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f5f7fa;color:var(--tx);font-size:15px}
+  header{background:var(--c1);color:#fff;padding:14px 20px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.85}
+  main{max-width:1200px;margin:0 auto;padding:16px}
+  section{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px}
+  h2{margin:0 0 12px;font-size:16px;color:var(--c1)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fff}
+  textarea{min-height:60px;resize:vertical}
+  .full{grid-column:1/-1}
+  button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--c1)}
+  button.del{background:#fff;color:var(--ko);border-color:var(--ko);padding:3px 8px;font-size:13px}
+  button.edit{background:#fff;color:var(--c1);padding:3px 8px;font-size:13px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{background:var(--c2);border-radius:8px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--c1)}
+  .stat span{font-size:12px}
+  .bars{margin-top:12px}
+  .bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+  .bar .n{width:170px;flex:none}
+  .bar .b{background:var(--c1);height:14px;border-radius:3px;min-width:2px}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}
+  th{background:var(--c2);position:sticky;top:0;white-space:nowrap}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
+  .Oui{background:var(--ok)}.Non{background:var(--ko)}.Encours{background:var(--warn)}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}
+  .warn{background:#fff4e0;border:1px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+  .muted{color:#667;font-size:12px}
+  @media(max-width:600px){.filters{grid-template-columns:1fr}}
+  @media print{header button,.noprint,.actions{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Suivi des accompagnements numériques</h1>
+  <p>Conseil Départemental de Lot-et-Garonne · saisie locale, sans base de données</p>
+</header>
+<main>
+
+<section class="noprint">
+  <h2 id="formTitle">Nouvel accompagnement</h2>
+  <form id="f">
+    <div class="grid">
+      <div><label for="date">Date</label><input type="date" id="date" required></div>
+      <div><label for="colleague">Collègue</label><input id="colleague" list="dlColl" required placeholder="Nom Prénom"><datalist id="dlColl"></datalist></div>
+      <div><label for="service">Service / Direction</label><input id="service" list="dlServ"><datalist id="dlServ"></datalist></div>
+      <div><label for="site">Site</label><input id="site" list="dlSite" placeholder="ex : UD, Collège, CMS"><datalist id="dlSite"></datalist></div>
+      <div><label for="tool">Outil</label>
+        <select id="tool" required>
+          <option value="">— Choisir —</option>
+          <option>Mail pro (Outlook)</option>
+          <option>Extranet</option>
+          <option>Vote électronique</option>
+          <option>Intranet</option>
+          <option>Teams / visio</option>
+          <option>Agenda / calendrier</option>
+          <option>Entretiens professionnels</option>
+          <option>Session Windows</option>
+          <option>Poste de travail / mots de passe</option>
+          <option>Autre</option>
+        </select></div>
+      <div id="toolOtherBox" style="display:none"><label for="toolOther">Précise l'outil</label><input id="toolOther"></div>
+      <div><label for="kind">Nature</label>
+        <select id="kind">
+          <option>Prise en main</option><option>Dépannage</option><option>Formation</option>
+          <option>Accès / compte</option><option>Information</option><option>Autre</option>
+        </select></div>
+      <div id="kindOtherBox" style="display:none"><label for="kindOther">Précise la nature</label><input id="kindOther"></div>
+      <div><label for="duration">Durée (min)</label><input type="number" id="duration" min="0" step="5" value="15"></div>
+      <div><label for="status">Résolu ?</label>
+        <select id="status"><option>Oui</option><option>En cours</option><option>Non</option></select></div>
+      <div><label for="follow">Suite à donner</label><input id="follow" placeholder="ex : rappeler jeudi"></div>
+      <div class="full"><label for="comment">Commentaire</label><textarea id="comment"></textarea></div>
+    </div>
+    <div class="actions">
+      <button type="submit" id="btnSave">Enregistrer</button>
+      <button type="button" class="sec" id="btnCancel" style="display:none">Annuler la modification</button>
+    </div>
+  </form>
+</section>
+
+<section>
+  <h2>Tableau de bord</h2>
+  <div class="stats" id="stats"></div>
+  <div class="bars" id="bars"></div>
+</section>
+
+<section>
+  <h2>Historique</h2>
+  <div id="exportWarn" class="warn noprint" style="display:none"></div>
+  <div class="filters noprint">
+    <input id="q" placeholder="Rechercher (collègue, service, commentaire…)">
+    <select id="fTool"><option value="">Tous les outils</option></select>
+    <select id="fStatus"><option value="">Tous les statuts</option><option>Oui</option><option>En cours</option><option>Non</option></select>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Date</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th><th class="noprint"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="muted" id="empty" style="display:none">Aucun accompagnement enregistré pour le moment.</p>
+  <div class="actions noprint">
+    <button class="sec" id="btnCsv">Exporter pour Excel (CSV)</button>
+    <button class="sec" id="btnJson">Sauvegarde (JSON)</button>
+    <button class="sec" id="btnRestore">Restaurer une sauvegarde</button>
+    <button class="sec" onclick="window.print()">Imprimer</button>
+    <input type="file" id="file" accept=".json,application/json" style="display:none">
+  </div>
+  <p class="muted noprint">Les données sont stockées dans ce navigateur, sur ce poste uniquement. Exporte en fin de journée.</p>
+</section>
+
+</main>
+<script>
+(function(){
+  var KEY='accompagnements_v1', KEYX='accompagnements_lastexport';
+  var data=load(), editId=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Sauvegarde impossible dans ce navigateur. Exporte tes données immédiatement.')}}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function fr(d){var p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
+  function cls(s){return s==='En cours'?'Encours':s}
+
+  function resetForm(){
+    $('f').reset(); $('date').value=today(); $('duration').value=15; syncOther();
+    editId=null; $('formTitle').textContent='Nouvel accompagnement';
+    $('btnSave').textContent='Enregistrer'; $('btnCancel').style.display='none';
+  }
+
+  function syncOther(){
+    $('toolOtherBox').style.display=$('tool').value==='Autre'?'':'none';
+    $('kindOtherBox').style.display=$('kind').value==='Autre'?'':'none';
+  }
+  $('tool').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('toolOther').focus()});
+  $('kind').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('kindOther').focus()});
+  function pick(selId,otherId){
+    var v=$(selId).value;
+    return v==='Autre'?($(otherId).value.trim()||'Autre'):v;
+  }
+  function setPick(selId,otherId,val){
+    var sel=$(selId), found=false;
+    for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===val)found=true}
+    if(found||!val){sel.value=val||'';$(otherId).value=''}else{sel.value='Autre';$(otherId).value=val}
+    syncOther();
+  }
+
+  $('f').addEventListener('submit',function(e){
+    e.preventDefault();
+    var rec={
+      id:editId||Date.now(), date:$('date').value, colleague:$('colleague').value.trim(),
+      service:$('service').value.trim(), site:$('site').value.trim(),
+      tool:pick('tool','toolOther'), kind:pick('kind','kindOther'),
+      duration:parseInt($('duration').value,10)||0, status:$('status').value,
+      follow:$('follow').value.trim(), comment:$('comment').value.trim()
+    };
+    var isNew=!editId;
+    if(editId){data=data.map(function(r){return r.id===editId?rec:r})}else{data.push(rec)}
+    save(); resetForm(); render();
+    if(isNew){ // garde date, collègue et service pour enchaîner un autre sujet
+      $('date').value=rec.date; $('colleague').value=rec.colleague; $('service').value=rec.service; $('site').value=rec.site;
+      $('tool').focus();
+    }
+  });
+  $('btnCancel').addEventListener('click',resetForm);
+
+  function startEdit(id){
+    var r=data.filter(function(x){return x.id===id})[0]; if(!r)return;
+    editId=id;
+    ['date','colleague','service','site','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
+    setPick('tool','toolOther',r.tool); setPick('kind','kindOther',r.kind);
+    $('formTitle').textContent='Modifier un accompagnement';
+    $('btnSave').textContent='Mettre à jour'; $('btnCancel').style.display='';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function remove(id){
+    if(!confirm('Supprimer cet accompagnement ?'))return;
+    data=data.filter(function(x){return x.id!==id}); save(); render();
+  }
+
+  function filtered(){
+    var q=$('q').value.toLowerCase(), t=$('fTool').value, s=$('fStatus').value;
+    return data.filter(function(r){
+      if(t&&r.tool!==t)return false;
+      if(s&&r.status!==s)return false;
+      if(q&&[r.colleague,r.service,r.site,r.tool,r.kind,r.follow,r.comment].join(' ').toLowerCase().indexOf(q)<0)return false;
+      return true;
+    }).sort(function(a,b){return (b.date+b.id).toString().localeCompare((a.date+a.id).toString())});
+  }
+
+  function uniq(k){var o={};data.forEach(function(r){if(r[k])o[r[k]]=1});return Object.keys(o).sort()}
+
+  function render(){
+    // listes d'autocomplétion et filtre outils
+    $('dlColl').innerHTML=uniq('colleague').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+    $('dlServ').innerHTML=uniq('service').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+    $('dlSite').innerHTML=uniq('site').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+    var cur=$('fTool').value;
+    $('fTool').innerHTML='<option value="">Tous les outils</option>'+uniq('tool').map(function(v){return '<option>'+esc(v)+'</option>'}).join('');
+    $('fTool').value=cur;
+
+    // tableau
+    var list=filtered();
+    $('rows').innerHTML=list.map(function(r){
+      return '<tr><td>'+fr(r.date)+'</td><td>'+esc(r.colleague)+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
+        '</td><td>'+esc(r.kind)+'</td><td>'+r.duration+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
+        '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td><td class="noprint" style="white-space:nowrap">'+
+        '<button class="edit" data-e="'+r.id+'">Modifier</button> <button class="del" data-d="'+r.id+'">Suppr.</button></td></tr>';
+    }).join('');
+    $('empty').style.display=data.length?'none':'';
+
+    // stats
+    var colls=uniq('colleague').length, mins=data.reduce(function(a,r){return a+r.duration},0);
+    var ok=data.filter(function(r){return r.status==='Oui'}).length;
+    var pend=data.filter(function(r){return r.status!=='Oui'}).length;
+    $('stats').innerHTML=
+      '<div class="stat"><b>'+data.length+'</b><span>accompagnements</span></div>'+
+      '<div class="stat"><b>'+colls+'</b><span>collègues accompagnés</span></div>'+
+      '<div class="stat"><b>'+(Math.round(mins/6)/10)+' h</b><span>temps passé</span></div>'+
+      '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
+      '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
+    var by={}; data.forEach(function(r){by[r.tool]=(by[r.tool]||0)+1});
+    var keys=Object.keys(by).sort(function(a,b){return by[b]-by[a]}), max=keys.length?by[keys[0]]:1;
+    $('bars').innerHTML=keys.map(function(k){
+      return '<div class="bar"><span class="n">'+esc(k)+'</span><span class="b" style="width:'+Math.round(300*by[k]/max)+'px"></span><span>'+by[k]+'</span></div>';
+    }).join('');
+
+    // rappel d'export
+    var last=parseInt(localStorage.getItem(KEYX)||'0',10);
+    var n=data.filter(function(r){return r.id>last}).length;
+    var w=$('exportWarn');
+    if(n>0){w.style.display='';w.textContent=n+' saisie(s) non exportée(s). Pense à exporter pour ne rien perdre.'}else{w.style.display='none'}
+  }
+
+  $('rows').addEventListener('click',function(e){
+    var b=e.target;
+    if(b.dataset.e)startEdit(+b.dataset.e);
+    if(b.dataset.d)remove(+b.dataset.d);
+  });
+  ['q','fTool','fStatus'].forEach(function(id){$(id).addEventListener('input',render)});
+
+  function download(name,content,type){
+    var blob=new Blob([content],{type:type}), a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+    try{localStorage.setItem(KEYX,String(Date.now()))}catch(e){}
+    render();
+  }
+  function cell(v){v=String(v==null?'':v).replace(/\r?\n/g,' ');return '"'+v.replace(/"/g,'""')+'"'}
+
+  $('btnCsv').addEventListener('click',function(){
+    var head=['Date','Collègue','Service','Site','Outil','Nature','Durée (min)','Résolu','Suite à donner','Commentaire'];
+    var rows=filtered().slice().reverse().map(function(r){
+      return [fr(r.date),r.colleague,r.service,r.site,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].map(cell).join(';');
+    });
+    download('accompagnements_'+today()+'.csv','﻿'+head.map(cell).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
+  });
+  $('btnJson').addEventListener('click',function(){
+    download('sauvegarde_accompagnements_'+today()+'.json',JSON.stringify(data,null,1),'application/json');
+  });
+  $('btnRestore').addEventListener('click',function(){$('file').click()});
+  $('file').addEventListener('change',function(){
+    var f=this.files[0]; if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        var inc=JSON.parse(rd.result);
+        if(!Array.isArray(inc))throw 0;
+        var ids={}; data.forEach(function(r){ids[r.id]=1});
+        var add=inc.filter(function(r){return r&&r.id&&!ids[r.id]});
+        data=data.concat(add); save(); render();
+        alert(add.length+' accompagnement(s) restauré(s).');
+      }catch(e){alert('Fichier de sauvegarde invalide.')}
+    };
+    rd.readAsText(f); this.value='';
+  });
+
+  resetForm(); render();
+})();
+</script>
+</body>
+</html>
