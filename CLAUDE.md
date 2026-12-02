@@ -1,0 +1,61 @@
+# Règles de travail — suivi-accompagnements
+
+**Reprise de session : lire [`CHANTIERS.md`](CHANTIERS.md).**
+
+Règles communes de collaboration : MD-LIB/collaboration.md, chargé
+automatiquement par MD-LIB/CLAUDE.md (04/11/2026). Ici, seulement ce qui est
+propre au projet. Si MD-LIB n'est pas attaché, lire `collaboration.md` dans
+`maswaddpt47-cmyk/MD-LIB`.
+
+## Projet
+
+Page unique `index.html` (JS sans dépendance), données en `localStorage`,
+`liens.json` partagé. Projet professionnel (CD47) : la charte IA et la règle 59
+s'appliquent. Les données contiennent des noms, téléphones et mails d'agents.
+
+- Jamais de donnée réelle dans le dépôt, un test, un exemple ou un message de
+  commit ; valeurs fictives (« DU TEST Alice », règle 82).
+- Le code reste simple, compatible hébergement mutualisé : pas de build, pas de
+  dépendance sans accord.
+- Tout `innerHTML` alimenté par une donnée (saisie, import CSV/JSON) passe par
+  `esc()`.
+- Format de stockage (`accompagnements_v1`), colonnes CSV et clé de doublon
+  (`keyOf`) : toute modification est soumise avant le code (migration).
+
+## Git
+
+Branche de travail `claude/…`, publication sur `main` après vérification
+(`git-workflow.md` de MD-LIB). `git fetch` puis `git merge --ff-only`. Aucune
+CI ni suite de tests configurée : vérifier à la main le parcours touché
+(saisie, export, import) avec un jeu fictif.
+
+## Chiffres (règle 57, au 02/12/2026)
+
+L'écran affiche des totaux et des barres. Définitions actuelles :
+- **Unité** : un enregistrement = un accompagnement (pas une personne).
+- **Population** : filtres courants (outil, résolu, recherche) sur les saisies
+  du navigateur ; un collègue accompagné deux fois compte deux fois.
+- **Durée** : minutes saisies, `0` si non renseignée (inconnu confondu avec 0 :
+  à distinguer avant toute moyenne diffusée).
+- **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur.
+- **Fusion d'exports** : doublon = même date, intervenant, collègue, outil,
+  nature, durée, résolu, suite, commentaire. Deux accompagnements réellement
+  identiques le même jour seraient fusionnés : sous-comptage possible.
+- Aucune diffusion à des élus ou à la hiérarchie à ce jour. Avant la première
+  (règle 33), audit par une IA d'un autre éditeur (`chiffres-diffuses.md`).
+
+## AGORA
+
+Installée le 02/12/2026 : [`AGORA.md`](AGORA.md) (non requis : MD-LIB pour répondre).
+- Soumettre avant le code : format de stockage/export, migration, suppression de
+  données, changement de calcul ou de clé de doublon, import/fusion, ouverture à
+  d'autres utilisateurs, publication de chiffres (critères `agora.md` §2).
+- Ne pas soumettre : texte, style, correctif évident sans effet sur les données.
+- Soumission d'office ; le travail indépendant continue ; un acte irréversible
+  reste soumis avant le code. Pas de bloc pour l'installation elle-même.
+- Auteur Claude → relecteur Codex ; auteur Codex → relecteur Claude. Jamais de
+  réponse à son propre bloc. L'utilisateur fait le relais et tranche.
+- « Pull » de contradiction : répondre seulement aux blocs destinés à
+  l'assistant courant, dans `AGORA.md` uniquement. Une seule relecture de
+  livraison, sans boucle systématique.
+- Aucune donnée d'usager ou d'agent dans un bloc.
