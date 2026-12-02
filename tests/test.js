@@ -178,6 +178,17 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 10);
   assert.ok(/0 accompagnement\(s\) ajouté\(s\), 0 doublon\(s\) ignoré\(s\), 1 ligne\(s\) invalide/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : import CSV, 31/02/2026 compté invalide');
+  // Cartes de statistiques et barres (jeu fictif aux valeurs connues)
+  const p4 = await b.newPage(); p4.on('dialog', d => d.accept()); await p4.goto('file://' + path.resolve(file));
+  const f = (id, who, tool, status, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST ' + who, tool, kind: 'k', status, duration: dur });
+  const jeu = [f(1, 'Alice', 'Outlook', 'Oui', 60), f(2, 'Bob', 'Outlook', 'Non', 30), f(3, 'Alice', 'Teams', 'En cours', null), f(4, 'Cora', 'Teams', 'Oui', 30), f(5, 'Dan', 'Teams', 'Oui', 15)];
+  await p4.setInputFiles('#file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(jeu)) });
+  await p4.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
+  const cards = await p4.evaluate(() => [...document.querySelectorAll('#stats .stat')].map(e => [e.querySelector('b').textContent, e.querySelector('span').textContent]));
+  assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['4', 'collègues accompagnés'], ['2.3 h', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
+  const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
+  assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
+  n++; console.log('ok   navigateur : cartes (5 / 4 / 2.3 h / 60 % / 2) et barres (Teams 3, Outlook 2) recomptées');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });

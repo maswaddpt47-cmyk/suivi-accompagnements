@@ -7,24 +7,26 @@ AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.
 
 ## Reste à faire (ordre recommandé)
-1. AG-001 livré (`a1e478b`) puis amendé par Codex le 02/12/2026 : constat 2
-   (une question par ligne ambiguë, repère date/collègue/outil) corrigé ;
-   constat 1 : option (a), les cartes portent sur toutes les saisies, `CLAUDE.md`
-   corrigé. À trancher par l'utilisateur : clôture d'AG-001. Clé de doublon sans
-   `service`/`site`/`id` : bloc distinct ensuite.
-2. Tests des calculs de stats (total, taux, barres) : non couverts.
-3. Ajouter le projet au tableau « Projets consommateurs » de MD-LIB (accord requis).
+1. AG-001 **clos le 02/12/2026** (livré `a1e478b`, corrigé `e1e4ccf`). **AG-002** ouvert :
+   clé de doublon (service/site/id), option A recommandée ; relais Codex à faire,
+   rien n'est codé.
+2. (fait) Tests des cartes et barres : voir « Acquis vérifiés ».
+3. Ligne ajoutée au tableau des projets de MD-LIB le 02/12/2026 (branche
+   `ccr-1f096001-u3ihod`, PR en brouillon : à merger). Test d'auto-suffisance AGORA :
+   pas encore passé. Ajouter les règles 80 à 83 à `AGENTS.md`.
 
 ## Acquis vérifiés
 - Échappement relu le 02/12/2026 : import CSV sûr ; restauration JSON était
   exploitable (date/durée/statut/id non contrôlés), corrigée. Preuve
   navigateur : JSON piégé fictif, `window.PWNED` = 1 avant, absent après ;
   l'enregistrement valide est conservé, 2 invalides ignorés et signalés.
-  Tests : `tests/test.js` (22 tests, base verte). Mutations du 02/12/2026 : code B
+  Tests : `tests/test.js` (23 tests, base verte). Mutations du 02/12/2026 : code B
   14 rejetées sur 15 (survivant équivalent : `a+null` = `a`), correctif ligne par
   ligne 5 sur 5 après ajout d'un test ; l'ancienne version échoue au nouveau test.
   `fixDate` : calendrier validé (02/12/2026), 6 mutations rejetées sur 7, le survivant
-  (contrôle du mois) est redondant avec ceux de l'année et du jour. Non couvert : calcul du taux de résolution et des barres.
+  (contrôle du mois) est redondant avec ceux de l'année et du jour.
+  Cartes et barres recomptées sur jeu fictif (5 / 4 / 2.3 h / 60 % / 2) ; 10 mutations
+  rejetées sur 10.
 
 ## Invariants
 - Données en `localStorage` (`accompagnements_v1`) : sauvegarde = export JSON/CSV.
