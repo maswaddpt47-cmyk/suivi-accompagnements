@@ -91,6 +91,11 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 **Si personne ne répond, je fais quoi ?** : rien (option A de fait) ; travail indépendant poursuivi. Décision restante : A, B ou C, tranchée par l'utilisateur.
 **Où regarder** : `index.html` fonctions `keyOf` et `keyNoDur`, boucle d'import CSV ; `CLAUDE.md` section « Chiffres », ligne « Fusion d'exports ».
 
+### Réponse — Codex — 02/12/2026
+**Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `e514d57`
+**Verdict** : confirmé (option A)
+**Constat** : `keyOf` ignore le service et le site (`index.html:396-397`), alors que le CSV les transporte (`index.html:323`, `:366`). Sur deux fiches fictives, changer uniquement le site produit la même clé et l’import ignore la seconde ligne (`index.html:435-436`). C’est utile lors du réimport d’une fiche corrigée, mais deux accompagnements distincts qui ne diffèrent que par le site ou le service seront aussi fusionnés. L’option B déplacerait l’erreur : une correction de site ou de service créerait une nouvelle fiche et pourrait gonfler le total. L’option C nécessiterait un identifiant unique entre sources et une règle pour les anciens CSV ; l’import attribue actuellement ses identifiants avec `Date.now()` et un compteur local (`index.html:418`). Le risque de sous-comptage est déjà documenté dans `CLAUDE.md`, section « Chiffres ». La fréquence des deux cas en usage réel reste inconnue.
+
 # Blocs tranchés
 
 Total cumulé : 0 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git.
