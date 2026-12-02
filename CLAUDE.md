@@ -25,8 +25,9 @@ s'appliquent. Les données contiennent des noms, téléphones et mails d'agents.
 ## Git
 
 Publication directe sur `main` (« Main toujours », `git-workflow.md` §3 de MD-LIB). `git fetch` puis `git merge --ff-only`. Aucune
-CI ni suite de tests configurée : vérifier à la main le parcours touché
-(saisie, export, import) avec un jeu fictif.
+CI configurée. Tests ciblés : `node tests/test.js` (sans dépendance ; le
+parcours navigateur tourne si `playwright` est installé). Les lancer avant
+chaque push, plus le contrôle manuel du parcours touché avec un jeu fictif.
 
 ## Chiffres (règle 57, au 02/12/2026)
 
