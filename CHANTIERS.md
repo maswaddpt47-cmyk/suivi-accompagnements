@@ -12,7 +12,7 @@ Chaque décision à trancher est candidate à un bloc.
 2. (fait) Tests des cartes et barres : voir « Acquis vérifiés ».
 3. Ligne ajoutée au tableau des projets de MD-LIB le 02/12/2026 (branche
    `ccr-1f096001-u3ihod`, PR en brouillon : à merger). Test d'auto-suffisance AGORA :
-   pas encore passé. Ajouter les règles 80 à 83 à `AGENTS.md`.
+   pas encore passé. Règles 80 à 83 ajoutées à `AGENTS.md` le 02/12/2026.
 
 ## Acquis vérifiés
 - Échappement relu le 02/12/2026 : import CSV sûr ; restauration JSON était
