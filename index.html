@@ -153,6 +153,8 @@
     <button class="sec" id="btnCsv">Exporter pour Excel (CSV)</button>
     <button class="sec" id="btnJson">Sauvegarde (JSON)</button>
     <button class="sec" id="btnRestore">Restaurer une sauvegarde</button>
+    <button class="sec" id="btnCsvImport">Importer des CSV</button>
+    <input type="file" id="csvFile" accept=".csv,text/csv" multiple style="display:none">
     <button class="sec" onclick="window.print()">Imprimer</button>
     <input type="file" id="file" accept=".json,application/json" style="display:none">
   </div>
@@ -338,6 +340,80 @@
       }catch(e){alert('Fichier de sauvegarde invalide.')}
     };
     rd.readAsText(f); this.value='';
+  });
+
+  // ---- Import CSV ----
+  // <csvlib>
+  function nz(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim()}
+  var MAP={'date':'date','intervenant':'worker','collegue':'colleague','fonction':'role','telephone':'phone','mail pro':'email','service':'service','site':'site','outil':'tool','nature':'kind','duree (min)':'duration','resolu':'status','suite a donner':'follow','commentaire':'comment'};
+  function parseCSV(t){
+    t=t.replace(/^﻿/,'');
+    var first=t.split(/\r?\n/)[0]||'';
+    var sep=(first.split(';').length>=first.split(',').length)?';':',';
+    var rows=[],row=[],cur='',q=false;
+    for(var i=0;i<t.length;i++){
+      var c=t.charAt(i);
+      if(q){
+        if(c==='"'){if(t.charAt(i+1)==='"'){cur+='"';i++}else{q=false}}else{cur+=c}
+      }else if(c==='"'){q=true}
+      else if(c===sep){row.push(cur);cur=''}
+      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur=''}
+      else if(c!=='\r'){cur+=c}
+    }
+    if(cur!==''||row.length){row.push(cur);rows.push(row)}
+    return rows;
+  }
+  function fixDate(v){
+    v=String(v||'').trim();
+    var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+    if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
+    return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+  }
+  function keyOf(r){return [r.date,r.worker,r.colleague,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].join('|').toLowerCase()}
+  // </csvlib>
+  function readText(f){
+    return new Promise(function(res){
+      var rd=new FileReader();
+      rd.onload=function(){
+        var t=new TextDecoder('utf-8').decode(rd.result);
+        if(t.indexOf('�')>=0){try{t=new TextDecoder('windows-1252').decode(rd.result)}catch(e){}}
+        res(t);
+      };
+      rd.onerror=function(){res('')};
+      rd.readAsArrayBuffer(f);
+    });
+  }
+  $('btnCsvImport').addEventListener('click',function(){$('csvFile').click()});
+  $('csvFile').addEventListener('change',function(){
+    var inp=this, files=Array.prototype.slice.call(inp.files);
+    if(!files.length)return;
+    Promise.all(files.map(readText)).then(function(texts){
+      var keys={}, add=0, dup=0, bad=0, seq=0;
+      data.forEach(function(r){keys[keyOf(r)]=1});
+      texts.forEach(function(t){
+        var rows=parseCSV(t);
+        if(rows.length<2){bad++;return}
+        var cols=rows[0].map(function(h){return MAP[nz(h)]||null});
+        if(cols.indexOf('date')<0||cols.indexOf('colleague')<0){bad+=rows.length-1;return}
+        rows.slice(1).forEach(function(cells){
+          if(cells.join('').trim()==='')return;
+          var r={};
+          cols.forEach(function(k,i){if(k)r[k]=(cells[i]||'').trim()});
+          r.date=fixDate(r.date);
+          if(!r.date||!r.colleague){bad++;return}
+          r.duration=parseInt(r.duration,10)||0;
+          var st=nz(r.status);
+          r.status=(st===''||st==='oui')?'Oui':(st==='non'?'Non':'En cours');
+          ['worker','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=r[k]||''});
+          var key=keyOf(r);
+          if(keys[key]){dup++;return}
+          keys[key]=1; r.id=Date.now()+(seq++); data.push(r); add++;
+        });
+      });
+      save(); render();
+      alert(add+' accompagnement(s) ajouté(s), '+dup+' doublon(s) ignoré(s), '+bad+' ligne(s) invalide(s).');
+    });
+    inp.value='';
   });
 
   // ---- Boîte à outils ----
