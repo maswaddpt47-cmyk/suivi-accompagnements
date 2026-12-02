@@ -1,8 +1,8 @@
 # CHANTIERS — état courant de suivi-accompagnements
 
-État au **02/12/2026** (Paris), base `main` `d255933` : socle de collaboration
-mergé. Branche `claude/restauration-json` : restauration JSON assainie
-(`cleanRec`) et `esc()` sur id, date, durée, statut du tableau.
+État au **02/12/2026** (Paris), `main` : socle (PR #1) et correctif de
+restauration JSON (PR #2, `d55ccef`) mergés. Travail direct sur `main`
+(décision du 02/12/2026).
 
 AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.

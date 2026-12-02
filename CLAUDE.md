@@ -24,7 +24,8 @@ s'appliquent. Les données contiennent des noms, téléphones et mails d'agents.
 
 ## Git
 
-Branche de travail `claude/…`, publication sur `main` après vérification
+**Main direct** (décision de l'utilisateur du 02/12/2026) : travailler et publier
+directement sur `main`, sans branche ni PR, après vérification
 (`git-workflow.md` de MD-LIB). `git fetch` puis `git merge --ff-only`. Aucune
 CI ni suite de tests configurée : vérifier à la main le parcours touché
 (saisie, export, import) avec un jeu fictif.
