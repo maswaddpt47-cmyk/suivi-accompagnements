@@ -10,6 +10,8 @@ le projet, tenir `CHANTIERS.md`, répondre aux blocs AGORA destinés à Codex.
 À soumettre avant l'action, une décision par question : suppression irréversible
 de données, réécriture d'historique publié, changement de format de
 stockage/export ou migration, écart à la demande.
+Dosage léger (exception du 03/12/2026, détail dans `CLAUDE.md`) : un test par correctif,
+pas de mutation par défaut, AGORA seulement pour un format de stockage/export ou des chiffres diffusés.
 
 ## Essentiel
 - Aucune donnée réelle (agents, usagers) dans le dépôt, les tests ou les

@@ -28,6 +28,8 @@ Chaque décision à trancher est candidate à un bloc.
   ajout de deux tests (deux survivants initiaux) ; rendu mesuré à 390 et 1280 px, sans débordement.
 
 ## Décisions utilisateur
+- 03/12/2026 : dosage allégé (tests, mutations, AGORA, comptes rendus), consigné dans
+  `CLAUDE.md` section « Dosage » ; AGORA limité aux formats de stockage/export et aux chiffres diffusés.
 - 03/12/2026 : case « Poste de travail / mots de passe » retirée du formulaire. Les fiches
   existantes gardent leur valeur ; à la modification elle apparaît sous « Autre ».
 

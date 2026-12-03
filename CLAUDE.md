@@ -19,15 +19,23 @@ s'appliquent. Les données contiennent des noms, téléphones et mails d'agents.
   dépendance sans accord.
 - Tout `innerHTML` alimenté par une donnée (saisie, import CSV/JSON) passe par
   `esc()`.
-- Format de stockage (`accompagnements_v1`), colonnes CSV et clé de doublon
-  (`keyOf`) : toute modification est soumise avant le code (migration).
+- Format de stockage (`accompagnements_v1`) et colonnes CSV : toute modification
+  est soumise avant le code (migration) ; voir « AGORA ».
 
 ## Git
 
 Publication directe sur `main` (« Main toujours », `git-workflow.md` §3 de MD-LIB). `git fetch` puis `git merge --ff-only`. Aucune
-CI configurée. Tests ciblés : `node tests/test.js` (sans dépendance ; le
-parcours navigateur tourne si `playwright` est installé). Les lancer avant
-chaque push, plus le contrôle manuel du parcours touché avec un jeu fictif.
+CI configurée. Tests : `node tests/test.js` (sans dépendance ; le parcours navigateur
+tourne si `playwright` est installé), à lancer avant chaque push.
+
+## Dosage (exception validée le 03/12/2026, règles 14, 17, 55 et 58)
+
+Outil léger : proportionner l'effort au risque.
+- **Tests** : garder la suite existante verte ; au plus un test par correctif. Aucun
+  test pour un simple rendu ou une option de formulaire.
+- **Mutations** : pas par défaut ; seulement pour un calcul de chiffres ou un contrôle
+  de sécurité (règles 55 et 81 inchangées dans ce périmètre).
+- **Comptes rendus** : courts, quelques lignes : fait, vérifié, reste.
 
 ## Chiffres (règle 57, au 02/12/2026)
 
@@ -68,10 +76,12 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 ## AGORA
 
 Installée le 02/12/2026 : [`AGORA.md`](AGORA.md) (non requis : MD-LIB pour répondre).
-- Soumettre avant le code : format de stockage/export, migration, suppression de
-  données, changement de calcul ou de clé de doublon, import/fusion, ouverture à
-  d'autres utilisateurs, publication de chiffres (critères `agora.md` §2).
-- Ne pas soumettre : texte, style, correctif évident sans effet sur les données.
+- Soumettre avant le code (exception validée le 03/12/2026) : changement de **format de
+  stockage ou d'export** (`accompagnements_v1`, colonnes CSV), migration, suppression
+  irréversible de données, et **publication de chiffres** à d'autres personnes.
+- Ne pas soumettre : champ ou option de formulaire, texte, style, correctif localisé,
+  calcul ou clé de doublon sans changement de format ; l'utilisateur tranche directement.
+  Règle des blocs inchangée quand ils s'appliquent (une relecture de livraison, règle 58).
 - Soumission d'office ; le travail indépendant continue ; un acte irréversible
   reste soumis avant le code. Pas de bloc pour l'installation elle-même.
 - Auteur Claude → relecteur Codex ; auteur Codex → relecteur Claude. Jamais de
