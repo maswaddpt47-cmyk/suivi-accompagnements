@@ -81,7 +81,15 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 
 # Blocs ouverts
 
-Aucun.
+## AG-003 — Plusieurs outils par accompagnement (cases à cocher) — ouvert le 03/12/2026
+**Auteur** : Claude, session https://claude.ai/code/session_01Sptc2dvPChMLhkyo8cqV41 — lu sur `2a7f57c`
+**Proposition** : option A recommandée. Le champ `tool` reste une chaîne (aucune migration) ; plusieurs outils s'y écrivent joints par « + » (`Mail pro + Teams / visio`), toujours dans l'ordre de la liste. Le menu devient des cases à cocher (+ « Autre » avec précision). Option B : nouveau champ `tools` (tableau) à côté de `tool`, avec migration et nouvelle colonne CSV.
+**Critère déclencheur** : n° 1 (format de stockage / colonne CSV) et n° 7 (barres par outil, filtre, doublons).
+**Contradicteur** : Codex
+**Ce que ça engage** : A : les barres comptent chaque outil séparément, donc leur somme peut dépasser le nombre de fiches (à afficher) ; le filtre « Outil » retient les fiches qui contiennent l'outil ; `keyOf` compare la chaîne ordonnée ; un « Autre » contenant « + » serait coupé à tort. B : deux représentations à maintenir, anciens JSON et CSV sans `tools`, une ancienne version de la page ignorerait le tableau.
+**Non vérifié par l'auteur** : parcours réel navigateur (rien n'est codé) ; fréquence des accompagnements à plusieurs outils ; effet sur les imports CSV déjà diffusés aux conseillers (colonne « Outil » à valeur unique, donc compatible en A).
+**Si personne ne répond, je fais quoi ?** : rien sur le format ; travail indépendant poursuivi. Décision restante : A ou B, tranchée par l'utilisateur (urgence exprimée le 03/12/2026).
+**Où regarder** : `index.html` lignes 75-89 (menu), 219, 239, 252, 291, 323, 397, 434 ; `CLAUDE.md` section « Chiffres ».
 
 # Blocs tranchés
 
