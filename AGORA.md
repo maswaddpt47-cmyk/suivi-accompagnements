@@ -89,7 +89,7 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 **Ce que ça engage** : A : les barres comptent chaque outil séparément, donc leur somme peut dépasser le nombre de fiches (à afficher) ; le filtre « Outil » retient les fiches qui contiennent l'outil ; `keyOf` compare la chaîne ordonnée ; un « Autre » contenant « + » serait coupé à tort. B : deux représentations à maintenir, anciens JSON et CSV sans `tools`, une ancienne version de la page ignorerait le tableau.
 **Non vérifié par l'auteur** : parcours réel navigateur (rien n'est codé) ; fréquence des accompagnements à plusieurs outils ; effet sur les imports CSV déjà diffusés aux conseillers (colonne « Outil » à valeur unique, donc compatible en A).
 **Si personne ne répond, je fais quoi ?** : rien sur le format ; travail indépendant poursuivi. Décision restante : A ou B, tranchée par l'utilisateur (urgence exprimée le 03/12/2026).
-**Statut au 03/12/2026** : l'utilisateur a tranché A et demandé de coder sans attendre Codex (écart à la règle 58, sa décision). Livré au commit suivant ce bloc ; reste **une seule relecture de livraison** par Codex.
+**Statut au 03/12/2026** : l'utilisateur a tranché A et demandé de coder sans attendre Codex (écart à la règle 58, sa décision). Livré au commit suivant ce bloc ; relecture de livraison faite par Codex le 03/12/2026 (amendé : casse et ordre des outils libres dans la clé de doublon), corrigée au commit suivant la réponse. Clôture : décision de l'utilisateur.
 **Où regarder** : `index.html` lignes 75-89 (menu), 219, 239, 252, 291, 323, 397, 434 ; `CLAUDE.md` section « Chiffres ».
 
 ### Réponse — Codex — AG-003, livraison — 03/12/2026

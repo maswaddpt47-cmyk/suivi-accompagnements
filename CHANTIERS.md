@@ -7,9 +7,9 @@ AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
 Chaque décision à trancher est candidate à un bloc.
 
 ## Reste à faire (ordre recommandé)
-1. **AG-003** : option A tranchée et **codée le 03/12/2026** à la demande expresse de
-   l'utilisateur, sans réponse préalable de Codex. Reste la relecture de livraison par
-   Codex (une seule, règle 58). AG-001 et AG-002 clos le 02/12/2026.
+1. **AG-003** : option A codée le 03/12/2026, relecture de livraison de Codex faite
+   (amendé), correctif livré (normalisation insensible à la casse, outils libres triés,
+   `keyOf` normalise). **À clore par l'utilisateur.** AG-001 et AG-002 clos le 02/12/2026.
 2. (fait) Tests des cartes et barres : voir « Acquis vérifiés ».
 3. Ligne ajoutée au tableau des projets de MD-LIB le 02/12/2026 (branche
    `ccr-1f096001-u3ihod`, PR en brouillon : à merger). Test d'auto-suffisance AGORA :
@@ -20,7 +20,7 @@ Chaque décision à trancher est candidate à un bloc.
   exploitable (date/durée/statut/id non contrôlés), corrigée. Preuve
   navigateur : JSON piégé fictif, `window.PWNED` = 1 avant, absent après ;
   l'enregistrement valide est conservé, 2 invalides ignorés et signalés.
-  Tests : `tests/test.js` (31 tests, base verte). Mutations du 02/12/2026 : code B
+  Tests : `tests/test.js` (34 tests, base verte). Mutations du 02/12/2026 : code B
   14 rejetées sur 15 (survivant équivalent : `a+null` = `a`), correctif ligne par
   ligne 5 sur 5 après ajout d'un test ; l'ancienne version échoue au nouveau test.
   `fixDate` : calendrier validé (02/12/2026), 6 mutations rejetées sur 7, le survivant

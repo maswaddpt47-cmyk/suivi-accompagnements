@@ -88,6 +88,19 @@ t('outils : toolsOf et normTools (ordre de la liste, doublons, « C++ » intact)
   assert.strictEqual(lib.normTools('Outlook'), 'Outlook');
   assert.strictEqual(lib.normTools('Intranet + Autre1 + Extranet'), 'Extranet + Intranet + Autre1');
 });
+t('outils : libellés connus insensibles à la casse, outils libres ordonnés', () => {
+  assert.strictEqual(lib.normTools('teams / visio + MAIL PRO'), 'Mail pro + Teams / visio');
+  assert.strictEqual(lib.normTools('Outil Y + Outil X'), lib.normTools('Outil X + Outil Y'));
+  assert.strictEqual(lib.normTools('Outil Y + Outil X'), 'Outil X + Outil Y');
+  assert.strictEqual(lib.normTools('zeta + Zeta'), 'zeta');
+});
+t('keyOf : même clé quel que soit l\'ordre ou la casse des outils (fiche déjà stockée comprise)', () => {
+  const base = { date: '2026-12-01', worker: 'W', colleague: 'DU TEST A', kind: 'k', duration: 15, status: 'Oui', follow: '', comment: '' };
+  const k = tool => lib.keyOf(Object.assign({}, base, { tool }));
+  assert.strictEqual(k('Outil X + Outil Y'), k('Outil Y + Outil X'));
+  assert.strictEqual(k('teams / visio + mail pro'), k('Mail pro + Teams / visio'));
+  assert.notStrictEqual(k('Mail pro'), k('Mail pro + Teams / visio'));
+});
 t('cleanRec : outils normalisés', () => {
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', tool: 'Teams / visio + Mail pro' }).tool, 'Mail pro + Teams / visio');
 });
@@ -240,6 +253,13 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
   assert.ok(/0 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(d5[d5.length - 1]), JSON.stringify(d5));
   n++; console.log('ok   navigateur : import CSV d\'un autre ordre d\'outils = doublon reconnu');
+  const csvm2 = csvm.replace('Teams / visio + Mail pro + Logiciel métier', 'LOGICIEL MÉTIER + teams / visio + mail pro');
+  d5.length = 0;
+  await p5.setInputFiles('#csvFile', { name: 'm2.csv', mimeType: 'text/csv', buffer: Buffer.from(csvm2) });
+  await p5.waitForTimeout(500);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.ok(/0 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(d5[d5.length - 1]), JSON.stringify(d5));
+  n++; console.log('ok   navigateur : import CSV avec casse et ordre différents = doublon reconnu');
   // Saisie : « Autre » reprenant un outil connu est normalisé ; passer d'une modification à l'autre ne garde pas les anciennes cases
   const p6 = await b.newPage(); p6.on('dialog', d => d.accept()); await p6.goto('file://' + path.resolve(file));
   const saisir = async (who, boxes, autre) => {

@@ -405,15 +405,20 @@
   var TOOLS=['Mail pro','Extranet','Vote électronique','Intranet','Teams / visio','Agenda / calendrier','Entretiens professionnels','Session Windows'];
   function toolsOf(s){return String(s==null?'':s).split(' + ').map(function(x){return x.trim()}).filter(Boolean)}
   function normTools(s){
-    var k=[],o=[],seen={};
-    toolsOf(s).forEach(function(x){var l=x.toLowerCase();if(seen[l])return;seen[l]=1;(TOOLS.indexOf(x)>=0?k:o).push(x)});
+    var k=[],o=[],seen={},low=TOOLS.map(function(x){return x.toLowerCase()});
+    toolsOf(s).forEach(function(x){
+      var l=x.toLowerCase(); if(seen[l])return; seen[l]=1;
+      var i=low.indexOf(l);
+      if(i>=0)k.push(TOOLS[i]); else o.push(x);
+    });
     k.sort(function(a,b){return TOOLS.indexOf(a)-TOOLS.indexOf(b)});
+    o.sort(function(a,b){a=a.toLowerCase();b=b.toLowerCase();return a<b?-1:(a>b?1:0)});
     return k.concat(o).join(' + ');
   }
   // Durée : vide ou illisible = inconnue (null), jamais 0 ; un 0 saisi reste 0 (AG-001, option B).
   function dur(v){if(v==null||String(v).trim()==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,n)}
   function keyNoDur(r){var c={};for(var k in r)c[k]=r[k];c.duration='';return keyOf(c)}
-  function keyOf(r){return [r.date,r.worker,r.colleague,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].join('|').toLowerCase()}
+  function keyOf(r){return [r.date,r.worker,r.colleague,normTools(r.tool),r.kind,r.duration,r.status,r.follow,r.comment].join('|').toLowerCase()}
   // </csvlib>
   function readText(f){
     return new Promise(function(res){

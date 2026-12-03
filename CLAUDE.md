@@ -38,9 +38,11 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
   l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
   compte deux fois.
 - **Outils** : AG-003, option A (décision de l'utilisateur du 03/12/2026, codée avant
-  la réponse de Codex à sa demande expresse ; relecture de livraison à faire). `tool`
-  reste une chaîne ; plusieurs outils sont joints par « + » (` + ` avec espaces), dans
-  l'ordre de la liste, doublons retirés. Les barres comptent chaque outil séparément :
+  la réponse de Codex à sa demande expresse ; relecture de livraison faite le 03/12/2026,
+  amendement traité). `tool`
+  reste une chaîne ; plusieurs outils sont joints par « + » (` + ` avec espaces) : libellés
+  connus (casse ignorée) dans l'ordre de la liste, puis outils libres par ordre alphabétique,
+  doublons retirés ; la clé de doublon compare cette forme normalisée. Les barres comptent chaque outil séparément :
   leur somme peut dépasser le nombre d'accompagnements (note affichée). Le filtre
   « Outil » retient les fiches qui contiennent l'outil. Anciennes fiches, CSV et JSON
   inchangés (valeur unique) ; une ancienne version de la page afficherait la chaîne jointe.
