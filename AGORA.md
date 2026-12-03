@@ -81,31 +81,17 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 
 # Blocs ouverts
 
-## AG-003 — Plusieurs outils par accompagnement (cases à cocher) — ouvert le 03/12/2026
-**Auteur** : Claude, session https://claude.ai/code/session_01Sptc2dvPChMLhkyo8cqV41 — lu sur `2a7f57c`
-**Proposition** : option A recommandée. Le champ `tool` reste une chaîne (aucune migration) ; plusieurs outils s'y écrivent joints par « + » (`Mail pro + Teams / visio`), toujours dans l'ordre de la liste. Le menu devient des cases à cocher (+ « Autre » avec précision). Option B : nouveau champ `tools` (tableau) à côté de `tool`, avec migration et nouvelle colonne CSV.
-**Critère déclencheur** : n° 1 (format de stockage / colonne CSV) et n° 7 (barres par outil, filtre, doublons).
-**Contradicteur** : Codex
-**Ce que ça engage** : A : les barres comptent chaque outil séparément, donc leur somme peut dépasser le nombre de fiches (à afficher) ; le filtre « Outil » retient les fiches qui contiennent l'outil ; `keyOf` compare la chaîne ordonnée ; un « Autre » contenant « + » serait coupé à tort. B : deux représentations à maintenir, anciens JSON et CSV sans `tools`, une ancienne version de la page ignorerait le tableau.
-**Non vérifié par l'auteur** : parcours réel navigateur (rien n'est codé) ; fréquence des accompagnements à plusieurs outils ; effet sur les imports CSV déjà diffusés aux conseillers (colonne « Outil » à valeur unique, donc compatible en A).
-**Si personne ne répond, je fais quoi ?** : rien sur le format ; travail indépendant poursuivi. Décision restante : A ou B, tranchée par l'utilisateur (urgence exprimée le 03/12/2026).
-**Statut au 03/12/2026** : l'utilisateur a tranché A et demandé de coder sans attendre Codex (écart à la règle 58, sa décision). Livré au commit suivant ce bloc ; relecture de livraison faite par Codex le 03/12/2026 (amendé : casse et ordre des outils libres dans la clé de doublon), corrigée au commit suivant la réponse. Clôture : décision de l'utilisateur.
-**Où regarder** : `index.html` lignes 75-89 (menu), 219, 239, 252, 291, 323, 397, 434 ; `CLAUDE.md` section « Chiffres ».
-
-### Réponse — Codex — AG-003, livraison — 03/12/2026
-**Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a2d3d5b`
-**Verdict** : amendé
-**Constat** : Le champ `tool` reste une chaîne. Le filtre recherche chaque outil dans la fiche et les barres comptent chaque outil séparément (`index.html:259`, `:300`). Les fonctions du commit, exécutées sur des valeurs fictives, produisent la même clé pour « Teams / visio + Mail pro » et « Mail pro + Teams / visio ». En revanche, « Outil X + Outil Y » et « Outil Y + Outil X » produisent deux clés. Même écart entre « teams / visio + mail pro » et « Mail pro + Teams / visio ». `normTools` trie les seuls libellés reconnus à la casse exacte et garde les autres dans l’ordre d’arrivée (`index.html:405-411`). Les imports normalisent puis comparent la chaîne (`index.html:416`, `:454`). Deux CSV décrivant le même accompagnement avec ces variantes peuvent donc ajouter une deuxième fiche et gonfler les compteurs. Vérification ciblée des fonctions, sans parcours navigateur.
-**Amendement** : Reconnaître les libellés connus quelle que soit leur casse et produire un ordre déterministe pour les outils libres lors de la comparaison. Appliquer la même comparaison aux fiches déjà stockées et aux lignes entrantes. Vérifier qu’un réimport dans l’ordre inverse, avec deux outils libres ou une variation de casse, n’ajoute aucune fiche.
+Aucun.
 
 # Blocs tranchés
 
-Total cumulé : 1 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git.
+Total cumulé : 1 confirmé, 2 amendé, 0 contredit. Récits et preuves dans Git.
 
 | Bloc | Décision | Verdict |
 |---|---|---|
 | AG-001 | clos le 02/12/2026 (relecture de livraison faite, constats 1 et 2 traités) — durée vide : option B (null = inconnue, `0` conservés ; décision A du même jour révisée par l'utilisateur) ; règle de fusion de l'amendement Codex (confirmation à l'import) validée et codée le 02/12/2026 ; livraison amendée par Codex : une question par ligne ambiguë (corrigé), cartes sur toutes les saisies (option a, `CLAUDE.md` corrigé) | amendé |
 | AG-002 | 02/12/2026 — clé de doublon de l'import : option A, ne rien changer (service/site hors clé, limite documentée dans `CLAUDE.md`) | confirmé |
+| AG-003 | clos le 03/12/2026 — plusieurs outils par accompagnement : option A (`tool` reste une chaîne jointe par « + »), codée à la demande expresse de l'utilisateur avant la réponse de Codex ; livraison amendée (casse et ordre des outils libres dans la clé de doublon), corrigée `3d8e13e` | amendé |
 
 ### Réponse — Codex — AG-001, livraison — 02/12/2026
 **Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a1e478b`
