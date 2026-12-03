@@ -37,6 +37,13 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
   navigateur ; les filtres (outil, résolu, recherche) ne visent que le tableau et
   l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
   compte deux fois.
+- **Outils** : AG-003, option A (décision de l'utilisateur du 03/12/2026, codée avant
+  la réponse de Codex à sa demande expresse ; relecture de livraison à faire). `tool`
+  reste une chaîne ; plusieurs outils sont joints par « + » (` + ` avec espaces), dans
+  l'ordre de la liste, doublons retirés. Les barres comptent chaque outil séparément :
+  leur somme peut dépasser le nombre d'accompagnements (note affichée). Le filtre
+  « Outil » retient les fiches qui contiennent l'outil. Anciennes fiches, CSV et JSON
+  inchangés (valeur unique) ; une ancienne version de la page afficherait la chaîne jointe.
 - **Durée** : AG-001, option B (tranché le 02/12/2026, codé le même jour). Vide ou
   illisible = inconnue (`null`, « — » à l'écran, cellule vide en CSV) ; un `0`
   saisi ou déjà enregistré reste `0`. « Temps passé » = somme des durées

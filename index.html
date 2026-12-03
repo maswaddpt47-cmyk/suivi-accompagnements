@@ -34,6 +34,9 @@
   .bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
   .bar .n{width:170px;flex:none}
   .bar .b{background:var(--c1);height:14px;border-radius:3px;min-width:2px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .chk{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;font-size:14px}
+  .chk input{width:auto}
   .tablewrap{overflow-x:auto}
   table{border-collapse:collapse;width:100%;font-size:14px}
   th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}
@@ -71,21 +74,9 @@
       <div><label for="site">Site</label><input id="site" list="dlSite" placeholder="ex : UD, Collège, CMS"><datalist id="dlSite"></datalist></div>
       <div><label for="phone">Téléphone</label><input type="tel" id="phone" placeholder="ex : 05 53 69 40 00"></div>
       <div><label for="email">Mail pro</label><input type="email" id="email" placeholder="prenom.nom@lotetgaronne.fr"></div>
-      <div><label for="tool">Outil</label>
-        <select id="tool" required>
-          <option value="">— Choisir —</option>
-          <option>Mail pro</option>
-          <option>Extranet</option>
-          <option>Vote électronique</option>
-          <option>Intranet</option>
-          <option>Teams / visio</option>
-          <option>Agenda / calendrier</option>
-          <option>Entretiens professionnels</option>
-          <option>Session Windows</option>
-          <option>Poste de travail / mots de passe</option>
-          <option>Autre</option>
-        </select></div>
-      <div id="toolOtherBox" style="display:none"><label for="toolOther">Précise l'outil</label><input id="toolOther"></div>
+      <div class="full"><label id="toolsLbl">Outil(s) <span class="muted">— coche un ou plusieurs</span></label>
+        <div class="checks" id="tools" role="group" aria-labelledby="toolsLbl"><label class="chk"><input type="checkbox" value="Mail pro"> Mail pro</label><label class="chk"><input type="checkbox" value="Extranet"> Extranet</label><label class="chk"><input type="checkbox" value="Vote électronique"> Vote électronique</label><label class="chk"><input type="checkbox" value="Intranet"> Intranet</label><label class="chk"><input type="checkbox" value="Teams / visio"> Teams / visio</label><label class="chk"><input type="checkbox" value="Agenda / calendrier"> Agenda / calendrier</label><label class="chk"><input type="checkbox" value="Entretiens professionnels"> Entretiens professionnels</label><label class="chk"><input type="checkbox" value="Session Windows"> Session Windows</label><label class="chk"><input type="checkbox" value="Poste de travail / mots de passe"> Poste de travail / mots de passe</label><label class="chk"><input type="checkbox" value="Autre" id="toolAutre"> Autre</label></div></div>
+      <div id="toolOtherBox" style="display:none"><label for="toolOther">Précise l'outil (plusieurs : sépare par « + »)</label><input id="toolOther"></div>
       <div><label for="kind">Nature</label>
         <select id="kind">
           <option>Prise en main</option><option>Dépannage</option><option>Formation</option>
@@ -183,14 +174,28 @@
   }
 
   function syncOther(){
-    $('toolOtherBox').style.display=$('tool').value==='Autre'?'':'none';
+    $('toolOtherBox').style.display=$('toolAutre').checked?'':'none';
     $('kindOtherBox').style.display=$('kind').value==='Autre'?'':'none';
     $('workerOtherBox').style.display=$('worker').value==='Autre'?'':'none';
   }
   function saveWorker(){try{localStorage.setItem('accompagnements_worker',pick('worker','workerOther'))}catch(e){}}
   $('worker').addEventListener('change',function(){syncOther();saveWorker();if(this.value==='Autre')$('workerOther').focus()});
   $('workerOther').addEventListener('input',saveWorker);
-  $('tool').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('toolOther').focus()});
+  $('tools').addEventListener('change',function(e){syncOther();if(e.target.id==='toolAutre'&&e.target.checked)$('toolOther').focus()});
+  function getTools(){
+    var v=[]; [].forEach.call(document.querySelectorAll('#tools input'),function(c){if(c.checked&&c.value!=='Autre')v.push(c.value)});
+    if($('toolAutre').checked)v.push($('toolOther').value.trim()||'Autre');
+    return normTools(v.join(' + '));
+  }
+  function setTools(str){
+    var parts=toolsOf(str), other=[];
+    [].forEach.call(document.querySelectorAll('#tools input'),function(c){c.checked=false});
+    parts.forEach(function(p){
+      var hit=null; [].forEach.call(document.querySelectorAll('#tools input'),function(c){if(c.value===p&&c.value!=='Autre')hit=c});
+      if(hit)hit.checked=true; else other.push(p);
+    });
+    $('toolAutre').checked=other.length>0; $('toolOther').value=other.join(' + '); syncOther();
+  }
   $('kind').addEventListener('change',function(){syncOther();if(this.value==='Autre')$('kindOther').focus()});
   function pick(selId,otherId){
     var v=$(selId).value;
@@ -212,11 +217,13 @@
 
   $('f').addEventListener('submit',function(e){
     e.preventDefault();
+    var tl=getTools();
+    if(!tl){alert('Coche au moins un outil.');return}
     var rec={
       id:editId||Date.now(), date:$('date').value, colleague:$('colleague').value.trim(),
       service:$('service').value.trim(), site:$('site').value.trim(),
       worker:pick('worker','workerOther'), role:$('role').value.trim(), phone:$('phone').value.trim(), email:$('email').value.trim(),
-      tool:pick('tool','toolOther'), kind:pick('kind','kindOther'),
+      tool:tl, kind:pick('kind','kindOther'),
       duration:dur($('duration').value), status:$('status').value,
       follow:$('follow').value.trim(), comment:$('comment').value.trim()
     };
@@ -226,7 +233,7 @@
     if(isNew){ // garde date, collègue et service pour enchaîner un autre sujet
       $('date').value=rec.date; $('colleague').value=rec.colleague; $('service').value=rec.service; $('site').value=rec.site;
       $('role').value=rec.role; $('phone').value=rec.phone; $('email').value=rec.email;
-      $('tool').focus();
+      document.querySelector('#tools input').focus();
     }
   });
   $('btnCancel').addEventListener('click',resetForm);
@@ -236,7 +243,7 @@
     var r=data.filter(function(x){return x.id===id})[0]; if(!r)return;
     editId=id;
     ['date','colleague','role','service','site','phone','email','duration','status','follow','comment'].forEach(function(k){$(k).value=r[k]==null?'':r[k]});
-    setPick('tool','toolOther',r.tool); setPick('kind','kindOther',r.kind); setPick('worker','workerOther',r.worker);
+    setTools(r.tool); setPick('kind','kindOther',r.kind); setPick('worker','workerOther',r.worker);
     $('formTitle').textContent='Modifier un accompagnement';
     $('btnSave').textContent='Mettre à jour'; $('btnCancel').style.display='';
     window.scrollTo({top:0,behavior:'smooth'});
@@ -249,13 +256,14 @@
   function filtered(){
     var q=$('q').value.toLowerCase(), t=$('fTool').value, s=$('fStatus').value;
     return data.filter(function(r){
-      if(t&&r.tool!==t)return false;
+      if(t&&toolsOf(r.tool).indexOf(t)<0)return false;
       if(s&&r.status!==s)return false;
       if(q&&[r.worker,r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.follow,r.comment].join(' ').toLowerCase().indexOf(q)<0)return false;
       return true;
     }).sort(function(a,b){return (b.date+b.id).toString().localeCompare((a.date+a.id).toString())});
   }
 
+  function allTools(){var o={};data.forEach(function(r){toolsOf(r.tool).forEach(function(t){o[t]=1})});return Object.keys(o).sort()}
   function uniq(k){var o={};data.forEach(function(r){if(r[k])o[r[k]]=1});return Object.keys(o).sort()}
 
   function render(){
@@ -264,7 +272,7 @@
     $('dlServ').innerHTML=uniq('service').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
     $('dlSite').innerHTML=uniq('site').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
     var cur=$('fTool').value;
-    $('fTool').innerHTML='<option value="">Tous les outils</option>'+uniq('tool').map(function(v){return '<option>'+esc(v)+'</option>'}).join('');
+    $('fTool').innerHTML='<option value="">Tous les outils</option>'+allTools().map(function(v){return '<option>'+esc(v)+'</option>'}).join('');
     $('fTool').value=cur;
 
     // tableau
@@ -288,11 +296,12 @@
         :'<div class="stat"><b>'+(Math.round(mins/6)/10)+' h</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
       '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
       '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
-    var by={}; data.forEach(function(r){by[r.tool]=(by[r.tool]||0)+1});
+    var by={}, multi=false;
+    data.forEach(function(r){var t=toolsOf(r.tool); if(t.length>1)multi=true; if(!t.length)t=['(non renseigné)']; t.forEach(function(x){by[x]=(by[x]||0)+1})});
     var keys=Object.keys(by).sort(function(a,b){return by[b]-by[a]}), max=keys.length?by[keys[0]]:1;
     $('bars').innerHTML=keys.map(function(k){
       return '<div class="bar"><span class="n">'+esc(k)+'</span><span class="b" style="width:'+Math.round(300*by[k]/max)+'px"></span><span>'+by[k]+'</span></div>';
-    }).join('');
+    }).join('')+(multi?'<p class="muted">Un accompagnement avec plusieurs outils compte dans chacune de ses barres : leur somme peut dépasser le nombre d\'accompagnements.</p>':'');
 
     // rappel d'export
     var last=parseInt(localStorage.getItem(KEYX)||'0',10);
@@ -334,6 +343,7 @@
     if(!isFinite(id)||id<=0||!d||!String(x.colleague==null?'':x.colleague).trim())return null;
     var r={id:id,date:d,duration:dur(x.duration)};
     ['worker','colleague','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=String(x[k]==null?'':x[k]).trim()});
+    r.tool=normTools(r.tool);
     var st=nz(x.status);
     r.status=st==='oui'?'Oui':(st==='non'?'Non':'En cours');
     return r;
@@ -391,6 +401,15 @@
     if(t.getUTCFullYear()!==y||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d)return '';
     return ('000'+y).slice(-4)+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);
   }
+  // Outils (AG-003, option A) : `tool` reste une chaîne ; plusieurs outils sont joints par « + », dans l'ordre de la liste.
+  var TOOLS=['Mail pro','Extranet','Vote électronique','Intranet','Teams / visio','Agenda / calendrier','Entretiens professionnels','Session Windows','Poste de travail / mots de passe'];
+  function toolsOf(s){return String(s==null?'':s).split(' + ').map(function(x){return x.trim()}).filter(Boolean)}
+  function normTools(s){
+    var k=[],o=[],seen={};
+    toolsOf(s).forEach(function(x){var l=x.toLowerCase();if(seen[l])return;seen[l]=1;(TOOLS.indexOf(x)>=0?k:o).push(x)});
+    k.sort(function(a,b){return TOOLS.indexOf(a)-TOOLS.indexOf(b)});
+    return k.concat(o).join(' + ');
+  }
   // Durée : vide ou illisible = inconnue (null), jamais 0 ; un 0 saisi reste 0 (AG-001, option B).
   function dur(v){if(v==null||String(v).trim()==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,n)}
   function keyNoDur(r){var c={};for(var k in r)c[k]=r[k];c.duration='';return keyOf(c)}
@@ -432,6 +451,7 @@
           var st=nz(r.status);
           r.status=(st===''||st==='oui')?'Oui':(st==='non'?'Non':'En cours');
           ['worker','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=r[k]||''});
+          r.tool=normTools(r.tool);
           var key=keyOf(r);
           if(keys[key]){dup++;return}
           if((byNd[keyNoDur(r)]||[]).some(function(d){return isAmb(d,r.duration)})){amb.push(r);return}

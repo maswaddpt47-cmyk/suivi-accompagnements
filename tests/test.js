@@ -10,7 +10,7 @@ const code = [
   grab(/\/\/ <csvlib>[\s\S]*?\/\/ <\/csvlib>/, 'csvlib'),
   grab(/function cleanRec\(x\)\{[\s\S]*?\n  \}\n/, 'cleanRec'),
 ].join('\n');
-const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,cleanRec};')();
+const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,toolsOf,normTools,cleanRec};')();
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('ok   ' + name); }
 
@@ -79,6 +79,18 @@ t('keyOf distingue null et 0 ; keyNoDur les rapproche', () => {
   assert.notStrictEqual(lib.keyOf(a), lib.keyOf(b));
   assert.strictEqual(lib.keyNoDur(a), lib.keyNoDur(b));
 });
+t('outils : toolsOf et normTools (ordre de la liste, doublons, « C++ » intact)', () => {
+  assert.deepStrictEqual(lib.toolsOf('Mail pro + Teams / visio'), ['Mail pro', 'Teams / visio']);
+  assert.deepStrictEqual(lib.toolsOf(''), []); assert.deepStrictEqual(lib.toolsOf(null), []);
+  assert.deepStrictEqual(lib.toolsOf('C++'), ['C++']);
+  assert.strictEqual(lib.normTools('Teams / visio + Mail pro'), 'Mail pro + Teams / visio');
+  assert.strictEqual(lib.normTools('Zeta + Mail pro + zeta + Mail pro'), 'Mail pro + Zeta');
+  assert.strictEqual(lib.normTools('Outlook'), 'Outlook');
+  assert.strictEqual(lib.normTools('Intranet + Autre1 + Extranet'), 'Extranet + Intranet + Autre1');
+});
+t('cleanRec : outils normalisés', () => {
+  assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', tool: 'Teams / visio + Mail pro' }).tool, 'Mail pro + Teams / visio');
+});
 t('cleanRec : null et 0 préservés', () => {
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', duration: null }).duration, null);
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', duration: 0 }).duration, 0);
@@ -144,7 +156,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.ok(/1 rapprochement\(s\) ambigu\(s\) : 1 ajouté/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : rapprochement vide/0 signalé, Annuler = ignoré, OK = ajouté');
   // Saisie réelle : durée laissée vide -> inconnue (« — »), pas 0
-  await p2.fill('#colleague', 'DU TEST Fanny'); await p2.selectOption('#worker', { index: 1 }); await p2.selectOption('#tool', { index: 1 }); await p2.fill('#duration', ''); await p2.click('#btnSave');
+  await p2.fill('#colleague', 'DU TEST Fanny'); await p2.selectOption('#worker', { index: 1 }); await p2.check('#tools input[value="Teams / visio"]'); await p2.fill('#duration', ''); await p2.click('#btnSave');
   await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
   assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[8].textContent), '—');
   n++; console.log('ok   navigateur : saisie avec durée vide = inconnue');
@@ -189,6 +201,66 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
   n++; console.log('ok   navigateur : cartes (5 / 4 / 2.3 h / 60 % / 2) et barres (Teams 3, Outlook 2) recomptées');
+  // Plusieurs outils (AG-003, option A) : vraie saisie, modification, filtre, barres, import
+  const p5 = await b.newPage(); const d5 = []; p5.on('dialog', async d => { d5.push(d.message()); await d.accept(); });
+  await p5.goto('file://' + path.resolve(file));
+  await p5.fill('#colleague', 'DU TEST Kevin'); await p5.selectOption('#worker', { index: 1 });
+  await p5.click('#btnSave');
+  assert.ok(d5.some(m => /au moins un outil/.test(m)), JSON.stringify(d5));
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 0);
+  await p5.check('#tools input[value="Teams / visio"]'); await p5.check('#tools input[value="Mail pro"]');
+  await p5.check('#toolAutre'); await p5.fill('#toolOther', 'Logiciel métier');
+  await p5.click('#btnSave');
+  await p5.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  const toolCell = () => p5.evaluate(() => [...document.querySelectorAll('#rows tr')][0].children[6].textContent);
+  assert.strictEqual(await toolCell(), 'Mail pro + Teams / visio + Logiciel métier');
+  n++; console.log('ok   navigateur : aucune case = refus ; trois outils enregistrés dans l\'ordre de la liste');
+  await p5.click('#rows button.edit');
+  const st5 = await p5.evaluate(() => ({ checked: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), other: document.querySelector('#toolOther').value, otherShown: document.querySelector('#toolOtherBox').style.display }));
+  assert.deepStrictEqual(st5, { checked: ['Mail pro', 'Teams / visio', 'Autre'], other: 'Logiciel métier', otherShown: '' });
+  await p5.click('#btnSave'); await p5.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
+  assert.strictEqual(await toolCell(), 'Mail pro + Teams / visio + Logiciel métier');
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  n++; console.log('ok   navigateur : modification restitue les cases, enregistrement inchangé');
+  const opts = await p5.evaluate(() => [...document.querySelectorAll('#fTool option')].map(o => o.textContent));
+  assert.deepStrictEqual(opts, ['Tous les outils', 'Logiciel métier', 'Mail pro', 'Teams / visio']);
+  await p5.selectOption('#fTool', 'Teams / visio');
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  await p5.selectOption('#fTool', 'Logiciel métier');
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  await p5.selectOption('#fTool', 'Mail pro');
+  await p5.selectOption('#fTool', '');
+  const bars5 = await p5.evaluate(() => ({ b: [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.lastElementChild.textContent]), note: document.querySelector('#bars p') && document.querySelector('#bars p').textContent, cards: document.querySelector('#stats .stat b').textContent }));
+  assert.strictEqual(bars5.cards, '1'); assert.strictEqual(bars5.b.length, 3); assert.ok(bars5.b.every(x => x[1] === '1'), JSON.stringify(bars5)); assert.ok(/plusieurs outils/.test(bars5.note), JSON.stringify(bars5));
+  n++; console.log('ok   navigateur : filtre par outil individuel, 1 fiche = 3 barres de 1 avec la note');
+  const csvm = 'Date;Intervenant;Collègue;Outil;Nature;Durée (min);Résolu\n' + (await p5.evaluate(() => { const r = JSON.parse(localStorage.getItem('accompagnements_v1'))[0]; return [r.date.split('-').reverse().join('/'), r.worker, r.colleague, 'Teams / visio + Mail pro + Logiciel métier', r.kind, r.duration, r.status].join(';'); })) + '\n';
+  d5.length = 0;
+  await p5.setInputFiles('#csvFile', { name: 'm.csv', mimeType: 'text/csv', buffer: Buffer.from(csvm) });
+  await p5.waitForTimeout(500);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.ok(/0 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(d5[d5.length - 1]), JSON.stringify(d5));
+  n++; console.log('ok   navigateur : import CSV d\'un autre ordre d\'outils = doublon reconnu');
+  // Saisie : « Autre » reprenant un outil connu est normalisé ; passer d'une modification à l'autre ne garde pas les anciennes cases
+  const p6 = await b.newPage(); p6.on('dialog', d => d.accept()); await p6.goto('file://' + path.resolve(file));
+  const saisir = async (who, boxes, autre) => {
+    await p6.fill('#colleague', 'DU TEST ' + who); await p6.selectOption('#worker', { index: 1 });
+    for (const x of boxes) await p6.check('#tools input[value="' + x + '"]');
+    if (autre) { await p6.check('#toolAutre'); await p6.fill('#toolOther', autre); }
+    await p6.click('#btnSave'); await p6.waitForTimeout(150);
+  };
+  await saisir('Lola', ['Teams / visio'], 'Zeta + Mail pro + Zeta');
+  await p6.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  assert.strictEqual(await p6.evaluate(() => document.querySelectorAll('#rows tr')[0].children[6].textContent), 'Mail pro + Teams / visio + Zeta');
+  await p6.evaluate(() => document.querySelector('#colleague').value = '');
+  await saisir('Marc', ['Mail pro'], '');
+  await p6.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
+  const edit = async who => p6.evaluate(w => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes(w)).querySelector('button.edit').click(), 'DU TEST ' + who);
+  await edit('Marc');
+  await edit('Lola');
+  assert.deepStrictEqual(await p6.evaluate(() => [...document.querySelectorAll('#tools input:checked')].map(c => c.value)), ['Mail pro', 'Teams / visio', 'Autre']);
+  await edit('Marc');
+  assert.deepStrictEqual(await p6.evaluate(() => ({ c: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), box: document.querySelector('#toolOtherBox').style.display })), { c: ['Mail pro'], box: 'none' });
+  n++; console.log('ok   navigateur : « Autre » normalisé ; cases remises à zéro d\'une modification à l\'autre');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });
