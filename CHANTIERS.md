@@ -20,7 +20,7 @@ Chaque décision à trancher est candidate à un bloc.
   exploitable (date/durée/statut/id non contrôlés), corrigée. Preuve
   navigateur : JSON piégé fictif, `window.PWNED` = 1 avant, absent après ;
   l'enregistrement valide est conservé, 2 invalides ignorés et signalés.
-  Tests : `tests/test.js` (30 tests, base verte). Mutations du 02/12/2026 : code B
+  Tests : `tests/test.js` (31 tests, base verte). Mutations du 02/12/2026 : code B
   14 rejetées sur 15 (survivant équivalent : `a+null` = `a`), correctif ligne par
   ligne 5 sur 5 après ajout d'un test ; l'ancienne version échoue au nouveau test.
   `fixDate` : calendrier validé (02/12/2026), 6 mutations rejetées sur 7, le survivant
@@ -28,6 +28,10 @@ Chaque décision à trancher est candidate à un bloc.
   Cartes et barres recomptées sur jeu fictif (5 / 4 / 2.3 h / 60 % / 2) ; 10 mutations
   rejetées sur 10. Multi-outils (03/12/2026) : 17 mutations rejetées sur 17 après
   ajout de deux tests (deux survivants initiaux) ; rendu mesuré à 390 et 1280 px, sans débordement.
+
+## Décisions utilisateur
+- 03/12/2026 : case « Poste de travail / mots de passe » retirée du formulaire. Les fiches
+  existantes gardent leur valeur ; à la modification elle apparaît sous « Autre ».
 
 ## Invariants
 - Données en `localStorage` (`accompagnements_v1`) : sauvegarde = export JSON/CSV.

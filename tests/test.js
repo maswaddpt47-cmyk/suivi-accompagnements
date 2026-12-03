@@ -261,6 +261,17 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await edit('Marc');
   assert.deepStrictEqual(await p6.evaluate(() => ({ c: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), box: document.querySelector('#toolOtherBox').style.display })), { c: ['Mail pro'], box: 'none' });
   n++; console.log('ok   navigateur : « Autre » normalisé ; cases remises à zéro d\'une modification à l\'autre');
+  // Case « Poste de travail / mots de passe » retirée ; une ancienne fiche garde sa valeur (via « Autre »)
+  const p7 = await b.newPage(); p7.on('dialog', d => d.accept()); await p7.goto('file://' + path.resolve(file));
+  assert.deepStrictEqual(await p7.evaluate(() => [...document.querySelectorAll('#tools input')].map(c => c.value)), ['Mail pro', 'Extranet', 'Vote électronique', 'Intranet', 'Teams / visio', 'Agenda / calendrier', 'Entretiens professionnels', 'Session Windows', 'Autre']);
+  await p7.setInputFiles('#file', { name: 'o.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(9, 15)].map(r => Object.assign(r, { tool: 'Poste de travail / mots de passe' })))) });
+  await p7.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  await p7.click('#rows button.edit');
+  assert.deepStrictEqual(await p7.evaluate(() => ({ c: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), o: document.querySelector('#toolOther').value })), { c: ['Autre'], o: 'Poste de travail / mots de passe' });
+  await p7.selectOption('#worker', { index: 1 });
+  await p7.click('#btnSave'); await p7.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
+  assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr')[0].children[6].textContent), 'Poste de travail / mots de passe');
+  n++; console.log('ok   navigateur : case retirée ; ancienne fiche conservée et réenregistrée à l\'identique');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });

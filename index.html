@@ -75,7 +75,7 @@
       <div><label for="phone">Téléphone</label><input type="tel" id="phone" placeholder="ex : 05 53 69 40 00"></div>
       <div><label for="email">Mail pro</label><input type="email" id="email" placeholder="prenom.nom@lotetgaronne.fr"></div>
       <div class="full"><label id="toolsLbl">Outil(s) <span class="muted">— coche un ou plusieurs</span></label>
-        <div class="checks" id="tools" role="group" aria-labelledby="toolsLbl"><label class="chk"><input type="checkbox" value="Mail pro"> Mail pro</label><label class="chk"><input type="checkbox" value="Extranet"> Extranet</label><label class="chk"><input type="checkbox" value="Vote électronique"> Vote électronique</label><label class="chk"><input type="checkbox" value="Intranet"> Intranet</label><label class="chk"><input type="checkbox" value="Teams / visio"> Teams / visio</label><label class="chk"><input type="checkbox" value="Agenda / calendrier"> Agenda / calendrier</label><label class="chk"><input type="checkbox" value="Entretiens professionnels"> Entretiens professionnels</label><label class="chk"><input type="checkbox" value="Session Windows"> Session Windows</label><label class="chk"><input type="checkbox" value="Poste de travail / mots de passe"> Poste de travail / mots de passe</label><label class="chk"><input type="checkbox" value="Autre" id="toolAutre"> Autre</label></div></div>
+        <div class="checks" id="tools" role="group" aria-labelledby="toolsLbl"><label class="chk"><input type="checkbox" value="Mail pro"> Mail pro</label><label class="chk"><input type="checkbox" value="Extranet"> Extranet</label><label class="chk"><input type="checkbox" value="Vote électronique"> Vote électronique</label><label class="chk"><input type="checkbox" value="Intranet"> Intranet</label><label class="chk"><input type="checkbox" value="Teams / visio"> Teams / visio</label><label class="chk"><input type="checkbox" value="Agenda / calendrier"> Agenda / calendrier</label><label class="chk"><input type="checkbox" value="Entretiens professionnels"> Entretiens professionnels</label><label class="chk"><input type="checkbox" value="Session Windows"> Session Windows</label><label class="chk"><input type="checkbox" value="Autre" id="toolAutre"> Autre</label></div></div>
       <div id="toolOtherBox" style="display:none"><label for="toolOther">Précise l'outil (plusieurs : sépare par « + »)</label><input id="toolOther"></div>
       <div><label for="kind">Nature</label>
         <select id="kind">
@@ -402,7 +402,7 @@
     return ('000'+y).slice(-4)+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);
   }
   // Outils (AG-003, option A) : `tool` reste une chaîne ; plusieurs outils sont joints par « + », dans l'ordre de la liste.
-  var TOOLS=['Mail pro','Extranet','Vote électronique','Intranet','Teams / visio','Agenda / calendrier','Entretiens professionnels','Session Windows','Poste de travail / mots de passe'];
+  var TOOLS=['Mail pro','Extranet','Vote électronique','Intranet','Teams / visio','Agenda / calendrier','Entretiens professionnels','Session Windows'];
   function toolsOf(s){return String(s==null?'':s).split(' + ').map(function(x){return x.trim()}).filter(Boolean)}
   function normTools(s){
     var k=[],o=[],seen={};
