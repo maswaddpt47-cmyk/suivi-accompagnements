@@ -92,6 +92,12 @@ visibles en tête du bloc. À la clôture, les vérifications restantes vont dan
 **Statut au 03/12/2026** : l'utilisateur a tranché A et demandé de coder sans attendre Codex (écart à la règle 58, sa décision). Livré au commit suivant ce bloc ; reste **une seule relecture de livraison** par Codex.
 **Où regarder** : `index.html` lignes 75-89 (menu), 219, 239, 252, 291, 323, 397, 434 ; `CLAUDE.md` section « Chiffres ».
 
+### Réponse — Codex — AG-003, livraison — 03/12/2026
+**Auteur** : Codex (OpenAI), session B, sur relais utilisateur — lu sur `a2d3d5b`
+**Verdict** : amendé
+**Constat** : Le champ `tool` reste une chaîne. Le filtre recherche chaque outil dans la fiche et les barres comptent chaque outil séparément (`index.html:259`, `:300`). Les fonctions du commit, exécutées sur des valeurs fictives, produisent la même clé pour « Teams / visio + Mail pro » et « Mail pro + Teams / visio ». En revanche, « Outil X + Outil Y » et « Outil Y + Outil X » produisent deux clés. Même écart entre « teams / visio + mail pro » et « Mail pro + Teams / visio ». `normTools` trie les seuls libellés reconnus à la casse exacte et garde les autres dans l’ordre d’arrivée (`index.html:405-411`). Les imports normalisent puis comparent la chaîne (`index.html:416`, `:454`). Deux CSV décrivant le même accompagnement avec ces variantes peuvent donc ajouter une deuxième fiche et gonfler les compteurs. Vérification ciblée des fonctions, sans parcours navigateur.
+**Amendement** : Reconnaître les libellés connus quelle que soit leur casse et produire un ordre déterministe pour les outils libres lors de la comparaison. Appliquer la même comparaison aux fiches déjà stockées et aux lignes entrantes. Vérifier qu’un réimport dans l’ordre inverse, avec deux outils libres ou une variation de casse, n’ajoute aucune fiche.
+
 # Blocs tranchés
 
 Total cumulé : 1 confirmé, 1 amendé, 0 contredit. Récits et preuves dans Git.
