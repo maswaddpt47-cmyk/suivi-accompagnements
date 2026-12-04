@@ -139,7 +139,7 @@
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th class="noprint">Actions</th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Min</th><th>Résolu</th><th>Suite</th><th>Commentaire</th></tr></thead>
+      <thead><tr><th class="noprint">Actions</th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Durée</th><th>Résolu</th><th>Suite</th><th>Commentaire</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -281,7 +281,7 @@
     var list=filtered();
     $('rows').innerHTML=list.map(function(r){
       return '<tr><td class="noprint act"><button class="edit" data-e="'+esc(r.id)+'">Modifier</button><button class="del" data-d="'+esc(r.id)+'">Supprimer</button></td><td>'+esc(fr(r.date))+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
-        '</td><td>'+esc(r.kind)+'</td><td>'+(r.duration==null?'—':esc(r.duration))+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
+        '</td><td>'+esc(r.kind)+'</td><td>'+(r.duration==null?'—':hhmm(r.duration))+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
         '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td></tr>';
     }).join('');
     $('empty').style.display=data.length?'none':'';

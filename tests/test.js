@@ -154,7 +154,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
   let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent) }));
   assert.ok(/aucune durée renseignée/.test(st.stats) === false, st.stats); // une durée 0 est connue
-  assert.deepStrictEqual(st.cells.sort(), ['0', '—']);
+  assert.deepStrictEqual(st.cells.sort(), ['00:00', '—']);
   assert.ok(/sans durée/.test(st.stats) && /1 sans durée/.test(st.stats), st.stats);
   n++; console.log('ok   navigateur : 0 et inconnue distingués (tableau « — », stats « 1 sans durée »)');
   // Export CSV puis réimport à l'identique : aucune fiche ajoutée, aucune question
@@ -226,6 +226,10 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['4', 'collègues accompagnés'], ['02:15', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
+  assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
+  const dl4 = p4.waitForEvent('download'); await p4.click('#btnCsv');
+  const csv4 = fs.readFileSync(await (await dl4).path(), 'utf8');
+  assert.ok(/;"60";"Oui"/.test(csv4) && /;"15";"Oui"/.test(csv4) && !/01:00/.test(csv4), csv4.slice(0, 400));
   n++; console.log('ok   navigateur : cartes (5 / 4 / 02:15 / 60 % / 2) et barres (Teams 3, Outlook 2) recomptées');
   // Plusieurs outils (AG-003, option A) : vraie saisie, modification, filtre, barres, import
   const p5 = await b.newPage(); const d5 = []; p5.on('dialog', async d => { d5.push(d.message()); await d.accept(); });
