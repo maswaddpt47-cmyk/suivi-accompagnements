@@ -58,6 +58,7 @@
   .filters .inl{display:flex;align-items:center;gap:6px;font-weight:400}
   tr.rec{cursor:pointer}tr.rec:hover{background:#f3f7fb}
   .cm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tbl thead{cursor:pointer}
   button.tg{background:#fff;border:1px solid var(--c1);color:var(--c1);font-size:13px;font-weight:600;padding:3px 10px;white-space:nowrap}
   .chev{display:inline-block;width:14px;color:var(--c1);transition:transform .15s}
   tr.rec.open .chev{transform:rotate(90deg)}
@@ -336,7 +337,7 @@
     if(on)openIds[id]=1;else delete openIds[id];
     tr.classList.toggle('open',on);tr.nextElementSibling.classList.toggle('open',on);
   });
-  $('unfold').addEventListener('click',function(){var on=$('tbl').classList.toggle('unfold');this.textContent=on?'▾ Tout replier':'▸ Tout déplier';this.setAttribute('aria-pressed',on)});
+  $('tbl').tHead.addEventListener('click',function(){var on=$('tbl').classList.toggle('unfold'),u=$('unfold');u.textContent=on?'▾ Tout replier':'▸ Tout déplier';u.setAttribute('aria-pressed',on)});
   ['q','fTool','fStatus'].forEach(function(id){$(id).addEventListener('input',render)});
 
   function download(name,content,type){

@@ -232,7 +232,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(await vis(), [false, false, false, false, false]);
   await p4.click('#rows tr.rec:first-child td:nth-child(2)');
   assert.deepStrictEqual(await vis(), [true, false, false, false, false]);
-  await p4.click('#unfold'); assert.deepStrictEqual(await vis(), [true, true, true, true, true]);
+  await p4.click('#tbl thead th:nth-child(5)'); assert.deepStrictEqual(await vis(), [true, true, true, true, true]);
   const dl4 = p4.waitForEvent('download'); await p4.click('#btnCsv');
   const csv4 = fs.readFileSync(await (await dl4).path(), 'utf8');
   assert.ok(/;"60";"Oui"/.test(csv4) && /;"15";"Oui"/.test(csv4) && !/01:00/.test(csv4), csv4.slice(0, 400));
