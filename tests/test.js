@@ -292,6 +292,15 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p7.click('#btnSave'); await p7.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
   assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr')[0].children[6].textContent), 'Poste de travail / mots de passe');
   n++; console.log('ok   navigateur : case retirée ; ancienne fiche conservée et réenregistrée à l\'identique');
+  // Après enregistrement : tout se vide sauf la date et l'intervenant
+  const p8 = await b.newPage(); p8.on('dialog', d => d.accept()); await p8.goto('file://' + path.resolve(file));
+  await p8.fill('#date', '2026-11-15'); await p8.selectOption('#worker', { index: 2 });
+  for (const [id, v] of [['colleague', 'DU TEST Nina'], ['role', 'ATTEE'], ['service', 'S'], ['site', 'Site'], ['phone', '0000'], ['email', 'a@b.c'], ['follow', 'x'], ['comment', 'y']]) await p8.fill('#' + id, v);
+  await p8.check('#tools input[value="Intranet"]'); await p8.fill('#duration', '30');
+  await p8.click('#btnSave'); await p8.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  const vide = await p8.evaluate(() => ({ date: document.querySelector('#date').value, worker: document.querySelector('#worker').selectedIndex, rest: ['colleague', 'role', 'service', 'site', 'phone', 'email', 'follow', 'comment'].map(i => document.querySelector('#' + i).value), tools: document.querySelectorAll('#tools input:checked').length }));
+  assert.deepStrictEqual(vide, { date: '2026-11-15', worker: 2, rest: ['', '', '', '', '', '', '', ''], tools: 0 });
+  n++; console.log('ok   navigateur : après enregistrement, formulaire vidé sauf date et intervenant');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });

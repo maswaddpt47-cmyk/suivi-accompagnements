@@ -234,11 +234,9 @@
     var isNew=!editId;
     if(editId){data=data.map(function(r){return r.id===editId?rec:r})}else{data.push(rec)}
     save(); resetForm(); render();
-    if(isNew){ // garde date, collègue et service pour enchaîner un autre sujet
-      $('date').value=rec.date; $('colleague').value=rec.colleague; $('service').value=rec.service; $('site').value=rec.site;
-      $('role').value=rec.role; $('phone').value=rec.phone; $('email').value=rec.email;
-      document.querySelector('#tools input').focus();
-    }
+    // le formulaire se vide, sauf la date et l'intervenant (CoNum) pour enchaîner la saisie
+    $('date').value=rec.date; setPick('worker','workerOther',rec.worker); saveWorker();
+    $('colleague').focus();
   });
   $('btnCancel').addEventListener('click',resetForm);
   $('btnReset').addEventListener('click',resetForm);
