@@ -302,12 +302,11 @@
     $('empty').style.display=data.length?'none':'';
 
     // stats
-    var colls=uniq('colleague').length, known=data.filter(function(r){return r.duration!=null}), nodur=data.length-known.length, mins=known.reduce(function(a,r){return a+r.duration},0);
+    var known=data.filter(function(r){return r.duration!=null}), nodur=data.length-known.length, mins=known.reduce(function(a,r){return a+r.duration},0);
     var ok=data.filter(function(r){return r.status==='Oui'}).length;
     var pend=data.filter(function(r){return r.status!=='Oui'}).length;
     $('stats').innerHTML=
       '<div class="stat"><b>'+data.length+'</b><span>accompagnements</span></div>'+
-      '<div class="stat"><b>'+colls+'</b><span>collègues accompagnés</span></div>'+
       (data.length&&!known.length
         ?'<div class="stat"><b>—</b><span>temps passé : aucune durée renseignée ('+nodur+' accompagnement(s))</span></div>'
         :'<div class="stat"><b>'+hhmm(mins)+'</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+

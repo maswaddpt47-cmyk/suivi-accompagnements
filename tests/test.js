@@ -223,7 +223,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p4.setInputFiles('#file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(jeu)) });
   await p4.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 5);
   const cards = await p4.evaluate(() => [...document.querySelectorAll('#stats .stat')].map(e => [e.querySelector('b').textContent, e.querySelector('span').textContent]));
-  assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['4', 'collègues accompagnés'], ['02:15', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
+  assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['02:15', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
   assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
@@ -339,7 +339,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p9.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 3);
   const sp = await p9.evaluate(() => ({ tags: [...document.querySelectorAll('#rows .tag')].map(e => [e.textContent, e.className]).sort(), cards: [...document.querySelectorAll('#stats .stat b')].map(e => e.textContent) }));
   assert.deepStrictEqual(sp.tags, [['En partie', 'tag Enpartie'], ['En partie', 'tag Enpartie'], ['Oui', 'tag Oui']]);
-  assert.deepStrictEqual([sp.cards[3], sp.cards[4]], ['33 %', '2']);
+  assert.deepStrictEqual([sp.cards[2], sp.cards[3]], ['33 %', '2']);
   n++; console.log('ok   navigateur : « En partie » conservé (restauration, import), 1 résolu sur 3, 2 à suivre');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));

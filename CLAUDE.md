@@ -44,7 +44,8 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Population** : les cartes de statistiques portent sur **toutes** les saisies du
   navigateur ; les filtres (outil, résolu, recherche) ne visent que le tableau et
   l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
-  compte deux fois.
+  compte deux fois. Pas de carte « collègues accompagnés » (retirée le 04/12/2026 à la
+  demande de l'utilisateur : doublon de l'unité) ; aucun comptage de personnes distinctes.
 - **Résolu** : quatre valeurs, Oui, En partie, En cours, Non (« En partie » ajouté le
   04/12/2026). Seul « Oui » compte dans la carte « résolus » ; « à suivre » = tout
   ce qui n'est pas « Oui » (donc En partie, En cours et Non). Une ancienne version de
