@@ -55,7 +55,10 @@
   .lk li{margin:3px 0}
   details summary{cursor:pointer;font-weight:600;color:var(--c1);margin:8px 0}
   @media(max-width:600px){.filters{grid-template-columns:1fr}}
-  @media print{header button,.noprint,.actions{display:none}}
+  .filters .inl{display:flex;align-items:center;gap:6px;font-weight:400}
+  .cm{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .cm.open,table.unfold .cm{white-space:normal;overflow:visible;max-width:340px;word-break:break-word}
+  @media print{.cm{white-space:normal;overflow:visible;max-width:none}header button,.noprint,.actions{display:none}}
 </style>
 </head>
 <body>
@@ -136,9 +139,10 @@
     <input id="q" placeholder="Rechercher (collègue, service, commentaire…)">
     <select id="fTool"><option value="">Tous les outils</option></select>
     <select id="fStatus"><option value="">Tous les statuts</option><option>Oui</option><option>En partie</option><option>En cours</option><option>Non</option></select>
+    <label class="inl"><input type="checkbox" id="unfold"> Déplier les commentaires</label>
   </div>
   <div class="tablewrap">
-    <table>
+    <table id="tbl">
       <thead><tr><th class="noprint">Actions</th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Service</th><th>Site</th><th>Outil</th><th>Nature</th><th>Durée</th><th>Résolu</th><th>Suite</th><th>Commentaire</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
@@ -282,7 +286,7 @@
     $('rows').innerHTML=list.map(function(r){
       return '<tr><td class="noprint act"><button class="edit" data-e="'+esc(r.id)+'">Modifier</button><button class="del" data-d="'+esc(r.id)+'">Supprimer</button></td><td>'+esc(fr(r.date))+'</td><td>'+esc(r.worker)+'</td><td>'+esc(r.colleague)+(r.role||r.phone||r.email?'<br><span class="muted">'+[r.role,r.phone,r.email].filter(Boolean).map(esc).join(' · ')+'</span>':'')+'</td><td>'+esc(r.service)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.tool)+
         '</td><td>'+esc(r.kind)+'</td><td>'+(r.duration==null?'—':hhmm(r.duration))+'</td><td><span class="tag '+cls(r.status)+'">'+esc(r.status)+
-        '</span></td><td>'+esc(r.follow)+'</td><td>'+esc(r.comment)+'</td></tr>';
+        '</span></td><td class="cm" title="'+esc(r.follow)+'">'+esc(r.follow)+'</td><td class="cm" title="'+esc(r.comment)+'">'+esc(r.comment)+'</td></tr>';
     }).join('');
     $('empty').style.display=data.length?'none':'';
 
@@ -314,9 +318,11 @@
 
   $('rows').addEventListener('click',function(e){
     var b=e.target;
+    if(b.classList.contains('cm'))b.classList.toggle('open');
     if(b.dataset.e)startEdit(+b.dataset.e);
     if(b.dataset.d)remove(+b.dataset.d);
   });
+  $('unfold').addEventListener('change',function(){$('tbl').classList.toggle('unfold',this.checked)});
   ['q','fTool','fStatus'].forEach(function(id){$(id).addEventListener('input',render)});
 
   function download(name,content,type){

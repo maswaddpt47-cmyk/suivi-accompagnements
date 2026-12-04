@@ -227,6 +227,11 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
   assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
+  // commentaires : info-bulle (title), clic = déplier la cellule, case = tout déplier
+  const cm = p4.locator('#rows tr:first-child td.cm').last();
+  assert.strictEqual(await cm.getAttribute('title'), await cm.textContent());
+  await cm.click(); assert.ok(await cm.evaluate(e => e.classList.contains('open')));
+  await p4.check('#unfold'); assert.ok(await p4.evaluate(() => document.getElementById('tbl').classList.contains('unfold')));
   const dl4 = p4.waitForEvent('download'); await p4.click('#btnCsv');
   const csv4 = fs.readFileSync(await (await dl4).path(), 'utf8');
   assert.ok(/;"60";"Oui"/.test(csv4) && /;"15";"Oui"/.test(csv4) && !/01:00/.test(csv4), csv4.slice(0, 400));
