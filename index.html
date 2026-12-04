@@ -58,7 +58,7 @@
   .filters .inl{display:flex;align-items:center;gap:6px;font-weight:400}
   tr.rec{cursor:pointer}tr.rec:hover{background:#f3f7fb}
   .cm{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  button.tg{background:none;border:0;color:var(--c1);font-size:22px;line-height:1;padding:0 6px 0 0;vertical-align:middle}
+  button.tg{background:#fff;border:1px solid var(--c1);color:var(--c1);font-size:13px;font-weight:600;padding:3px 10px;white-space:nowrap}
   .chev{display:inline-block;width:14px;color:var(--c1);transition:transform .15s}
   tr.rec.open .chev{transform:rotate(90deg)}
   td.act button{display:inline-block;width:auto;margin:0 2px;padding:3px 8px;font-size:12px}
@@ -149,7 +149,7 @@
   </div>
   <div class="tablewrap">
     <table id="tbl">
-      <thead><tr><th class="noprint"><button type="button" id="unfold" class="tg" title="Tout déplier / tout replier" aria-label="Tout déplier / tout replier" aria-pressed="false">▸</button> Actions</th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Outil</th><th>Nature</th><th>Durée</th><th>Résolu</th></tr></thead>
+      <thead><tr><th class="noprint"><button type="button" id="unfold" class="tg" aria-pressed="false">▸ Tout déplier</button></th><th>Date</th><th>Intervenant</th><th>Collègue</th><th>Outil</th><th>Nature</th><th>Durée</th><th>Résolu</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -336,7 +336,7 @@
     if(on)openIds[id]=1;else delete openIds[id];
     tr.classList.toggle('open',on);tr.nextElementSibling.classList.toggle('open',on);
   });
-  $('unfold').addEventListener('click',function(){var on=$('tbl').classList.toggle('unfold');this.textContent=on?'▾':'▸';this.setAttribute('aria-pressed',on)});
+  $('unfold').addEventListener('click',function(){var on=$('tbl').classList.toggle('unfold');this.textContent=on?'▾ Tout replier':'▸ Tout déplier';this.setAttribute('aria-pressed',on)});
   ['q','fTool','fStatus'].forEach(function(id){$(id).addEventListener('input',render)});
 
   function download(name,content,type){
