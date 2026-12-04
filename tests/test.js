@@ -301,6 +301,17 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const vide = await p8.evaluate(() => ({ date: document.querySelector('#date').value, worker: document.querySelector('#worker').selectedIndex, rest: ['colleague', 'role', 'service', 'site', 'phone', 'email', 'follow', 'comment'].map(i => document.querySelector('#' + i).value), tools: document.querySelectorAll('#tools input:checked').length }));
   assert.deepStrictEqual(vide, { date: '2026-11-15', worker: 2, rest: ['', '', '', '', '', '', '', ''], tools: 0 });
   n++; console.log('ok   navigateur : après enregistrement, formulaire vidé sauf date et intervenant');
+  // Statut « En partie » : conservé à la restauration et à l'import, compté « à suivre », pas « résolu »
+  const p9 = await b.newPage(); p9.on('dialog', d => d.accept()); await p9.goto('file://' + path.resolve(file));
+  assert.deepStrictEqual(await p9.evaluate(() => [...document.querySelectorAll('#status option')].map(o => o.textContent)), ['Oui', 'En partie', 'En cours', 'Non']);
+  await p9.setInputFiles('#file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 10), Object.assign(rec(2, 10), { colleague: 'DU TEST Eva', status: 'En partie' })])) });
+  await p9.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
+  await p9.setInputFiles('#csvFile', { name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from('Date;Collègue;Résolu\n02/12/2026;DU TEST Fab;en partie\n') });
+  await p9.waitForFunction(() => document.querySelectorAll('#rows tr').length === 3);
+  const sp = await p9.evaluate(() => ({ tags: [...document.querySelectorAll('#rows .tag')].map(e => [e.textContent, e.className]).sort(), cards: [...document.querySelectorAll('#stats .stat b')].map(e => e.textContent) }));
+  assert.deepStrictEqual(sp.tags, [['En partie', 'tag Enpartie'], ['En partie', 'tag Enpartie'], ['Oui', 'tag Oui']]);
+  assert.deepStrictEqual([sp.cards[3], sp.cards[4]], ['33 %', '2']);
+  n++; console.log('ok   navigateur : « En partie » conservé (restauration, import), 1 résolu sur 3, 2 à suivre');
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });

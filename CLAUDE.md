@@ -45,6 +45,10 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
   navigateur ; les filtres (outil, résolu, recherche) ne visent que le tableau et
   l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
   compte deux fois.
+- **Résolu** : quatre valeurs, Oui, En partie, En cours, Non (« En partie » ajouté le
+  04/12/2026). Seul « Oui » compte dans la carte « résolus » ; « à suivre » = tout
+  ce qui n'est pas « Oui » (donc En partie, En cours et Non). Une ancienne version de
+  la page importerait « En partie » comme « En cours ».
 - **Outils** : AG-003, option A (décision de l'utilisateur du 03/12/2026, codée avant
   la réponse de Codex à sa demande expresse ; relecture de livraison faite le 03/12/2026,
   amendement traité). `tool`

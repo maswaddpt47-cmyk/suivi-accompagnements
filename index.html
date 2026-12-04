@@ -46,7 +46,7 @@
   th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}
   th{background:var(--c2);position:sticky;top:0;white-space:nowrap}
   .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
-  .Oui{background:var(--ok)}.Non{background:var(--ko)}.Encours{background:var(--warn)}
+  .Oui{background:var(--ok)}.Non{background:var(--ko)}.Encours{background:var(--warn)}.Enpartie{background:#1f7a8c}
   .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}
   .warn{background:#fff4e0;border:1px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:12px}
   .muted{color:#667;font-size:12px}
@@ -89,7 +89,7 @@
       <div id="kindOtherBox" style="display:none"><label for="kindOther">Précise la nature</label><input id="kindOther"></div>
       <div><label for="duration">Durée (min)</label><input type="number" id="duration" min="0" step="5" value="15"></div>
       <div><label for="status">Résolu ?</label>
-        <select id="status"><option>Oui</option><option>En cours</option><option>Non</option></select></div>
+        <select id="status"><option>Oui</option><option>En partie</option><option>En cours</option><option>Non</option></select></div>
       <div><label for="follow">Suite à donner</label><input id="follow" placeholder="ex : rappeler jeudi"></div>
       <div class="full"><label for="comment">Commentaire</label><textarea id="comment"></textarea></div>
     </div>
@@ -135,7 +135,7 @@
   <div class="filters noprint">
     <input id="q" placeholder="Rechercher (collègue, service, commentaire…)">
     <select id="fTool"><option value="">Tous les outils</option></select>
-    <select id="fStatus"><option value="">Tous les statuts</option><option>Oui</option><option>En cours</option><option>Non</option></select>
+    <select id="fStatus"><option value="">Tous les statuts</option><option>Oui</option><option>En partie</option><option>En cours</option><option>Non</option></select>
   </div>
   <div class="tablewrap">
     <table>
@@ -168,7 +168,7 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
   function fr(d){var p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
-  function cls(s){return s==='En cours'?'Encours':s}
+  function cls(s){return String(s).replace(/\s+/g,'')}
 
   function resetForm(){
     $('f').reset(); $('date').value=today(); $('duration').value=15; syncOther();
@@ -347,7 +347,7 @@
     ['worker','colleague','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=String(x[k]==null?'':x[k]).trim()});
     r.tool=normTools(r.tool);
     var st=nz(x.status);
-    r.status=st==='oui'?'Oui':(st==='non'?'Non':'En cours');
+    r.status=statusOf(st);
     return r;
   }
   $('btnRestore').addEventListener('click',function(){$('file').click()});
@@ -417,6 +417,13 @@
     o.sort(function(a,b){a=a.toLowerCase();b=b.toLowerCase();return a<b?-1:(a>b?1:0)});
     return k.concat(o).join(' + ');
   }
+  // Résolu : Oui, En partie, En cours, Non (valeur déjà normalisée par nz)
+  function statusOf(st){
+    if(st==='oui')return 'Oui';
+    if(st==='non')return 'Non';
+    if(st==='en partie'||st==='partiel'||st==='partielle'||st==='partiellement')return 'En partie';
+    return 'En cours';
+  }
   // Durée : vide ou illisible = inconnue (null), jamais 0 ; un 0 saisi reste 0 (AG-001, option B).
   function dur(v){if(v==null||String(v).trim()==='')return null;var n=parseInt(v,10);return isNaN(n)?null:Math.max(0,n)}
   function keyNoDur(r){var c={};for(var k in r)c[k]=r[k];c.duration='';return keyOf(c)}
@@ -456,7 +463,7 @@
           if(!r.date||!r.colleague){bad++;return}
           r.duration=dur(r.duration);
           var st=nz(r.status);
-          r.status=(st===''||st==='oui')?'Oui':(st==='non'?'Non':'En cours');
+          r.status=st===''?'Oui':statusOf(st);
           ['worker','role','phone','email','service','site','tool','kind','follow','comment'].forEach(function(k){r[k]=r[k]||''});
           r.tool=normTools(r.tool);
           var key=keyOf(r);
