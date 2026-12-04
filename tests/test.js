@@ -135,13 +135,13 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
     { id: 2, date: '2026-12-01', colleague: 'DU TEST Bob', duration: 20, status: 'Oui', tool: 'Teams' },
   ]);
   await p.setInputFiles('#file', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from(bad) });
-  await p.waitForFunction(() => document.querySelectorAll('#rows tr').length > 0);
-  let r = await p.evaluate(() => ({ pwned: window.PWNED || null, rows: document.querySelectorAll('#rows tr').length, imgs: document.querySelectorAll('#rows img').length }));
+  await p.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length > 0);
+  let r = await p.evaluate(() => ({ pwned: window.PWNED || null, rows: document.querySelectorAll('#rows tr.rec').length, imgs: document.querySelectorAll('#rows img').length }));
   assert.deepStrictEqual(r, { pwned: null, rows: 1, imgs: 0 }); assert.ok(/1 enregistrement\(s\) invalide/.test(msg), msg);
   n++; console.log('ok   navigateur : restauration JSON piégée bloquée, valide conservé');
   const csv = 'Date;Collègue;Commentaire\n02/12/2026;DU TEST Cyril;"<img src=x onerror=window.PWNED=4>"\n02/12/2026;DU TEST Cyril;"<img src=x onerror=window.PWNED=4>"\n';
   await p.setInputFiles('#csvFile', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
-  await p.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
+  await p.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
   r = await p.evaluate(() => ({ pwned: window.PWNED || null, imgs: document.querySelectorAll('#rows img').length, txt: document.querySelector('#rows').textContent.includes('<img src=x') }));
   assert.deepStrictEqual(r, { pwned: null, imgs: 0, txt: true }); assert.ok(/1 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(msg), msg);
   n++; console.log('ok   navigateur : import CSV, HTML affiché comme texte, doublon ignoré');
@@ -151,8 +151,8 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p2.goto('file://' + path.resolve(file));
   const rec = (id, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST Dora', tool: 'Teams', kind: 'Prise en main', status: 'Oui', duration: dur });
   await p2.setInputFiles('#file', { name: 'r.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 0), rec(2, null)])) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
-  let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent) }));
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
+  let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent) }));
   assert.ok(/aucune durée renseignée/.test(st.stats) === false, st.stats); // une durée 0 est connue
   assert.deepStrictEqual(st.cells.sort(), ['00:00', '—']);
   assert.ok(/sans durée/.test(st.stats) && /1 sans durée/.test(st.stats), st.stats);
@@ -163,49 +163,49 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   dialogs.length = 0;
   await p2.setInputFiles('#csvFile', { name: 'e.csv', mimeType: 'text/csv', buffer: exported });
   await p2.waitForFunction(() => true); await p2.waitForTimeout(500);
-  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 2);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 2);
   assert.ok(!dialogs.some(d => d[0] === 'confirm'), JSON.stringify(dialogs)); assert.ok(/0 accompagnement\(s\) ajouté/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : aller-retour CSV, réimport identique = 0 ajout, 0 question');
   // Rapprochement ambigu : 2e CSV dont la seule différence est vide/0 sur une fiche absente
   const mk = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Eric;Teams;Prise en main;' + dur + ';Oui\n';
   await p2.setInputFiles('#csvFile', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('0')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 3);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 3);
   dialogs.length = 0; answer = false; // Annuler = ignorer
   await p2.setInputFiles('#csvFile', { name: 'b.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('')) });
   await p2.waitForTimeout(500);
-  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 3);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 3);
   assert.ok(dialogs.some(d => d[0] === 'confirm' && /durée/.test(d[1])), JSON.stringify(dialogs));
   assert.ok(/1 rapprochement\(s\) ambigu\(s\) : 0 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   dialogs.length = 0; answer = true; // OK = ajouter
   await p2.setInputFiles('#csvFile', { name: 'b.csv', mimeType: 'text/csv', buffer: Buffer.from(mk('')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 4);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 4);
   assert.ok(/1 rapprochement\(s\) ambigu\(s\) : 1 ajouté/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : rapprochement vide/0 signalé, Annuler = ignoré, OK = ajouté');
   // Saisie réelle : durée laissée vide -> inconnue (« — »), pas 0
   await p2.fill('#colleague', 'DU TEST Fanny'); await p2.selectOption('#worker', { index: 1 }); await p2.check('#tools input[value="Teams / visio"]'); await p2.fill('#duration', ''); await p2.click('#btnSave');
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
-  assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[8].textContent), '—');
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 5);
+  assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[6].textContent), '—');
   n++; console.log('ok   navigateur : saisie avec durée vide = inconnue');
   // Deux rapprochements dans un même CSV : une question par ligne, repère de ligne, choix indépendants
   const mk2 = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Gina;Teams;Prise en main;' + dur + ';Oui\n01/12/2026;DU TEST Hugo;Teams;Prise en main;' + dur + ';Oui\n';
   await p2.setInputFiles('#csvFile', { name: 'c.csv', mimeType: 'text/csv', buffer: Buffer.from(mk2('0')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 7);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 7);
   dialogs.length = 0; answers.push(true, false);
   await p2.setInputFiles('#csvFile', { name: 'd.csv', mimeType: 'text/csv', buffer: Buffer.from(mk2('')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 8);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 8);
   const conf = dialogs.filter(d => d[0] === 'confirm');
   assert.strictEqual(conf.length, 2, JSON.stringify(dialogs));
   assert.ok(/DU TEST Gina/.test(conf[0][1]) && /DU TEST Hugo/.test(conf[1][1]), JSON.stringify(conf));
   assert.ok(/2 rapprochement\(s\) ambigu\(s\) : 1 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
-  assert.deepStrictEqual(await p2.evaluate(() => ['Gina', 'Hugo'].map(n => [...document.querySelectorAll('#rows tr')].filter(tr => tr.textContent.includes('DU TEST ' + n)).length)), [2, 1]);
+  assert.deepStrictEqual(await p2.evaluate(() => ['Gina', 'Hugo'].map(n => [...document.querySelectorAll('#rows tr.rec')].filter(tr => tr.textContent.includes('DU TEST ' + n)).length)), [2, 1]);
   n++; console.log('ok   navigateur : deux rapprochements = deux questions avec repère, un seul accepté');
   // La même ligne ambiguë deux fois dans un CSV : une seule question, un seul ajout
   const mk3 = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Ines;Teams;Prise en main;' + dur + ';Oui\n' + (dur === '' ? '01/12/2026;DU TEST Ines;Teams;Prise en main;;Oui\n' : '');
   await p2.setInputFiles('#csvFile', { name: 'e1.csv', mimeType: 'text/csv', buffer: Buffer.from(mk3('0')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 9);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 9);
   dialogs.length = 0;
   await p2.setInputFiles('#csvFile', { name: 'e2.csv', mimeType: 'text/csv', buffer: Buffer.from(mk3('')) });
-  await p2.waitForFunction(() => document.querySelectorAll('#rows tr').length === 10);
+  await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 10);
   assert.strictEqual(dialogs.filter(d => d[0] === 'confirm').length, 1, JSON.stringify(dialogs));
   assert.ok(/2 rapprochement\(s\) ambigu\(s\) : 1 ajouté\(s\), 1 ignoré/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : ligne ambiguë répétée dans le CSV = une question, un ajout');
@@ -213,7 +213,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   dialogs.length = 0;
   await p2.setInputFiles('#csvFile', { name: 'f.csv', mimeType: 'text/csv', buffer: Buffer.from('Date;Collègue\n31/02/2026;DU TEST Jade\n') });
   await p2.waitForTimeout(500);
-  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr').length), 10);
+  assert.strictEqual(await p2.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 10);
   assert.ok(/0 accompagnement\(s\) ajouté\(s\), 0 doublon\(s\) ignoré\(s\), 1 ligne\(s\) invalide/.test(dialogs[dialogs.length - 1][1]), JSON.stringify(dialogs));
   n++; console.log('ok   navigateur : import CSV, 31/02/2026 compté invalide');
   // Cartes de statistiques et barres (jeu fictif aux valeurs connues)
@@ -221,17 +221,18 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const f = (id, who, tool, status, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST ' + who, tool, kind: 'k', status, duration: dur });
   const jeu = [f(1, 'Alice', 'Outlook', 'Oui', 60), f(2, 'Bob', 'Outlook', 'Non', 30), f(3, 'Alice', 'Teams', 'En cours', null), f(4, 'Cora', 'Teams', 'Oui', 30), f(5, 'Dan', 'Teams', 'Oui', 15)];
   await p4.setInputFiles('#file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(jeu)) });
-  await p4.waitForFunction(() => document.querySelectorAll('#rows tr').length === 5);
+  await p4.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 5);
   const cards = await p4.evaluate(() => [...document.querySelectorAll('#stats .stat')].map(e => [e.querySelector('b').textContent, e.querySelector('span').textContent]));
   assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['4', 'collègues accompagnés'], ['02:15', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
-  assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr')].map(tr => tr.children[8].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
-  // commentaires : info-bulle (title), clic = déplier la cellule, case = tout déplier
-  const cm = p4.locator('#rows tr:first-child td.cm').last();
-  assert.strictEqual(await cm.getAttribute('title'), await cm.textContent());
-  await cm.click(); assert.ok(await cm.evaluate(e => e.classList.contains('open')));
-  await p4.check('#unfold'); assert.ok(await p4.evaluate(() => document.getElementById('tbl').classList.contains('unfold')));
+  assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
+  // détail repliable : fermé par défaut, un clic sur la ligne l'ouvre, la case ouvre tout
+  const vis = () => p4.evaluate(() => [...document.querySelectorAll('#rows tr.det')].map(d => getComputedStyle(d).display !== 'none'));
+  assert.deepStrictEqual(await vis(), [false, false, false, false, false]);
+  await p4.click('#rows tr.rec:first-child td:nth-child(2)');
+  assert.deepStrictEqual(await vis(), [true, false, false, false, false]);
+  await p4.check('#unfold'); assert.deepStrictEqual(await vis(), [true, true, true, true, true]);
   const dl4 = p4.waitForEvent('download'); await p4.click('#btnCsv');
   const csv4 = fs.readFileSync(await (await dl4).path(), 'utf8');
   assert.ok(/;"60";"Oui"/.test(csv4) && /;"15";"Oui"/.test(csv4) && !/01:00/.test(csv4), csv4.slice(0, 400));
@@ -242,12 +243,12 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p5.fill('#colleague', 'DU TEST Kevin'); await p5.selectOption('#worker', { index: 1 });
   await p5.click('#btnSave');
   assert.ok(d5.some(m => /au moins un outil/.test(m)), JSON.stringify(d5));
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 0);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 0);
   await p5.check('#tools input[value="Teams / visio"]'); await p5.check('#tools input[value="Mail pro"]');
   await p5.check('#toolAutre'); await p5.fill('#toolOther', 'Logiciel métier');
   await p5.click('#btnSave');
-  await p5.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
-  const toolCell = () => p5.evaluate(() => [...document.querySelectorAll('#rows tr')][0].children[6].textContent);
+  await p5.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
+  const toolCell = () => p5.evaluate(() => [...document.querySelectorAll('#rows tr.rec')][0].children[4].textContent);
   assert.strictEqual(await toolCell(), 'Mail pro + Teams / visio + Logiciel métier');
   n++; console.log('ok   navigateur : aucune case = refus ; trois outils enregistrés dans l\'ordre de la liste');
   await p5.click('#rows button.edit');
@@ -255,14 +256,14 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(st5, { checked: ['Mail pro', 'Teams / visio', 'Autre'], other: 'Logiciel métier', otherShown: '' });
   await p5.click('#btnSave'); await p5.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
   assert.strictEqual(await toolCell(), 'Mail pro + Teams / visio + Logiciel métier');
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 1);
   n++; console.log('ok   navigateur : modification restitue les cases, enregistrement inchangé');
   const opts = await p5.evaluate(() => [...document.querySelectorAll('#fTool option')].map(o => o.textContent));
   assert.deepStrictEqual(opts, ['Tous les outils', 'Logiciel métier', 'Mail pro', 'Teams / visio']);
   await p5.selectOption('#fTool', 'Teams / visio');
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 1);
   await p5.selectOption('#fTool', 'Logiciel métier');
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 1);
   await p5.selectOption('#fTool', 'Mail pro');
   await p5.selectOption('#fTool', '');
   const bars5 = await p5.evaluate(() => ({ b: [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.lastElementChild.textContent]), note: document.querySelector('#bars p') && document.querySelector('#bars p').textContent, cards: document.querySelector('#stats .stat b').textContent }));
@@ -272,14 +273,14 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   d5.length = 0;
   await p5.setInputFiles('#csvFile', { name: 'm.csv', mimeType: 'text/csv', buffer: Buffer.from(csvm) });
   await p5.waitForTimeout(500);
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 1);
   assert.ok(/0 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(d5[d5.length - 1]), JSON.stringify(d5));
   n++; console.log('ok   navigateur : import CSV d\'un autre ordre d\'outils = doublon reconnu');
   const csvm2 = csvm.replace('Teams / visio + Mail pro + Logiciel métier', 'LOGICIEL MÉTIER + teams / visio + mail pro');
   d5.length = 0;
   await p5.setInputFiles('#csvFile', { name: 'm2.csv', mimeType: 'text/csv', buffer: Buffer.from(csvm2) });
   await p5.waitForTimeout(500);
-  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr').length), 1);
+  assert.strictEqual(await p5.evaluate(() => document.querySelectorAll('#rows tr.rec').length), 1);
   assert.ok(/0 accompagnement\(s\) ajouté\(s\), 1 doublon/.test(d5[d5.length - 1]), JSON.stringify(d5));
   n++; console.log('ok   navigateur : import CSV avec casse et ordre différents = doublon reconnu');
   // Saisie : « Autre » reprenant un outil connu est normalisé ; passer d'une modification à l'autre ne garde pas les anciennes cases
@@ -291,12 +292,12 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
     await p6.click('#btnSave'); await p6.waitForTimeout(150);
   };
   await saisir('Lola', ['Teams / visio'], 'Zeta + Mail pro + Zeta');
-  await p6.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
-  assert.strictEqual(await p6.evaluate(() => document.querySelectorAll('#rows tr')[0].children[6].textContent), 'Mail pro + Teams / visio + Zeta');
+  await p6.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
+  assert.strictEqual(await p6.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[4].textContent), 'Mail pro + Teams / visio + Zeta');
   await p6.evaluate(() => document.querySelector('#colleague').value = '');
   await saisir('Marc', ['Mail pro'], '');
-  await p6.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
-  const edit = async who => p6.evaluate(w => [...document.querySelectorAll('#rows tr')].find(tr => tr.textContent.includes(w)).querySelector('button.edit').click(), 'DU TEST ' + who);
+  await p6.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
+  const edit = async who => p6.evaluate(w => [...document.querySelectorAll('#rows tr.rec')].find(tr => tr.textContent.includes(w)).querySelector('button.edit').click(), 'DU TEST ' + who);
   await edit('Marc');
   await edit('Lola');
   assert.deepStrictEqual(await p6.evaluate(() => [...document.querySelectorAll('#tools input:checked')].map(c => c.value)), ['Mail pro', 'Teams / visio', 'Autre']);
@@ -307,19 +308,19 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const p7 = await b.newPage(); p7.on('dialog', d => d.accept()); await p7.goto('file://' + path.resolve(file));
   assert.deepStrictEqual(await p7.evaluate(() => [...document.querySelectorAll('#tools input')].map(c => c.value)), ['Mail pro', 'Extranet', 'Vote électronique', 'Intranet', 'Teams / visio', 'Agenda / calendrier', 'Entretiens professionnels', 'Session Windows', 'Autre']);
   await p7.setInputFiles('#file', { name: 'o.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(9, 15)].map(r => Object.assign(r, { tool: 'Poste de travail / mots de passe' })))) });
-  await p7.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  await p7.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
   await p7.click('#rows button.edit');
   assert.deepStrictEqual(await p7.evaluate(() => ({ c: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), o: document.querySelector('#toolOther').value })), { c: ['Autre'], o: 'Poste de travail / mots de passe' });
   await p7.selectOption('#worker', { index: 1 });
   await p7.click('#btnSave'); await p7.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
-  assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr')[0].children[6].textContent), 'Poste de travail / mots de passe');
+  assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[4].textContent), 'Poste de travail / mots de passe');
   n++; console.log('ok   navigateur : case retirée ; ancienne fiche conservée et réenregistrée à l\'identique');
   // Après enregistrement : tout se vide sauf la date et l'intervenant
   const p8 = await b.newPage(); p8.on('dialog', d => d.accept()); await p8.goto('file://' + path.resolve(file));
   await p8.fill('#date', '2026-11-15'); await p8.selectOption('#worker', { index: 2 });
   for (const [id, v] of [['colleague', 'DU TEST Nina'], ['role', 'ATTEE'], ['service', 'S'], ['site', 'Site'], ['phone', '0000'], ['email', 'a@b.c'], ['follow', 'x'], ['comment', 'y']]) await p8.fill('#' + id, v);
   await p8.check('#tools input[value="Intranet"]'); await p8.fill('#duration', '30');
-  await p8.click('#btnSave'); await p8.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  await p8.click('#btnSave'); await p8.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
   const vide = await p8.evaluate(() => ({ date: document.querySelector('#date').value, worker: document.querySelector('#worker').selectedIndex, rest: ['colleague', 'role', 'service', 'site', 'phone', 'email', 'follow', 'comment'].map(i => document.querySelector('#' + i).value), tools: document.querySelectorAll('#tools input:checked').length }));
   assert.deepStrictEqual(vide, { date: '2026-11-15', worker: 2, rest: ['', '', '', '', '', '', '', ''], tools: 0 });
   n++; console.log('ok   navigateur : après enregistrement, formulaire vidé sauf date et intervenant');
@@ -333,9 +334,9 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const p9 = await b.newPage(); p9.on('dialog', d => d.accept()); await p9.goto('file://' + path.resolve(file));
   assert.deepStrictEqual(await p9.evaluate(() => [...document.querySelectorAll('#status option')].map(o => o.textContent)), ['Oui', 'En partie', 'En cours', 'Non']);
   await p9.setInputFiles('#file', { name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 10), Object.assign(rec(2, 10), { colleague: 'DU TEST Eva', status: 'En partie' })])) });
-  await p9.waitForFunction(() => document.querySelectorAll('#rows tr').length === 2);
+  await p9.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
   await p9.setInputFiles('#csvFile', { name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from('Date;Collègue;Résolu\n02/12/2026;DU TEST Fab;en partie\n') });
-  await p9.waitForFunction(() => document.querySelectorAll('#rows tr').length === 3);
+  await p9.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 3);
   const sp = await p9.evaluate(() => ({ tags: [...document.querySelectorAll('#rows .tag')].map(e => [e.textContent, e.className]).sort(), cards: [...document.querySelectorAll('#stats .stat b')].map(e => e.textContent) }));
   assert.deepStrictEqual(sp.tags, [['En partie', 'tag Enpartie'], ['En partie', 'tag Enpartie'], ['Oui', 'tag Oui']]);
   assert.deepStrictEqual([sp.cards[3], sp.cards[4]], ['33 %', '2']);
@@ -343,7 +344,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   // Toutes les durées inconnues
   const p3 = await b.newPage(); p3.on('dialog', d => d.accept()); await p3.goto('file://' + path.resolve(file));
   await p3.setInputFiles('#file', { name: 'u.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(5, null)])) });
-  await p3.waitForFunction(() => document.querySelectorAll('#rows tr').length === 1);
+  await p3.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
   const st3 = await p3.evaluate(() => document.querySelector('#stats').textContent);
   assert.ok(/aucune durée renseignée \(1/.test(st3) && !/0 h/.test(st3), st3);
   n++; console.log('ok   navigateur : aucune durée connue -> « aucune durée renseignée », pas « 0 h »');
