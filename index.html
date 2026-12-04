@@ -295,7 +295,7 @@
       '<div class="stat"><b>'+colls+'</b><span>collègues accompagnés</span></div>'+
       (data.length&&!known.length
         ?'<div class="stat"><b>—</b><span>temps passé : aucune durée renseignée ('+nodur+' accompagnement(s))</span></div>'
-        :'<div class="stat"><b>'+(Math.round(mins/6)/10)+' h</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
+        :'<div class="stat"><b>'+hhmm(mins)+'</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
       '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
       '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
     var by={}, multi=false;
@@ -426,6 +426,8 @@
     if(n>1)return 'equipe';
     return last.replace(/[\\\/:*?"<>|]/g,'').replace(/\s+/g,'-').replace(/^[.-]+|[.-]+$/g,'');
   }
+  // Minutes -> hh:mm (les heures peuvent dépasser 24 : 125:30)
+  function hhmm(m){m=Math.max(0,Math.round(+m||0));var h=Math.floor(m/60),n=m%60;return (h<10?'0':'')+h+':'+(n<10?'0':'')+n}
   // Résolu : Oui, En partie, En cours, Non (valeur déjà normalisée par nz)
   function statusOf(st){
     if(st==='oui')return 'Oui';
