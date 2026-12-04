@@ -37,6 +37,10 @@
   .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
   .chk{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;font-size:14px}
   .chk input{width:auto}
+  h2.hasinfo{position:relative}
+  .info{display:inline-block;margin-left:6px;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:var(--c2);color:var(--c1);font-size:12px;font-weight:700;cursor:help;vertical-align:middle}
+  .info::after{content:attr(data-tip);display:none;position:absolute;left:0;top:100%;margin-top:4px;width:min(340px,80vw);background:#fff;color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font-size:13px;font-weight:400;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.18);z-index:5;text-align:left}
+  .info:hover::after,.info:focus::after{display:block}
   .tablewrap{overflow-x:auto}
   table{border-collapse:collapse;width:100%;font-size:14px}
   th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}
@@ -98,7 +102,7 @@
 </section>
 
 <section>
-  <h2>Boîte à outils</h2>
+  <h2 class="hasinfo">Boîte à outils <span class="info noprint" tabindex="0" role="note" aria-label="Cette section regroupe les liens vers les documents nécessaires à la réussite des ateliers, qu'ils soient reçus ou générés (guides, supports, modèles…). Les fichiers restent là où ils sont hébergés : on ajoute ici leur adresse pour les retrouver facilement." title="Cette section regroupe les liens vers les documents nécessaires à la réussite des ateliers, qu'ils soient reçus ou générés (guides, supports, modèles…). Les fichiers restent là où ils sont hébergés : on ajoute ici leur adresse pour les retrouver facilement." data-tip="Cette section regroupe les liens vers les documents nécessaires à la réussite des ateliers, qu'ils soient reçus ou générés (guides, supports, modèles…). Les fichiers restent là où ils sont hébergés : on ajoute ici leur adresse pour les retrouver facilement.">i</span></h2>
   <p class="muted">Liens utiles pour les interventions (documents du cloud interne, procédures…).</p>
   <div id="links" class="lk"></div>
   <details class="noprint">
