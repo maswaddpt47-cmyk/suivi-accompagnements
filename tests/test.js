@@ -10,7 +10,7 @@ const code = [
   grab(/\/\/ <csvlib>[\s\S]*?\/\/ <\/csvlib>/, 'csvlib'),
   grab(/function cleanRec\(x\)\{[\s\S]*?\n  \}\n/, 'cleanRec'),
 ].join('\n');
-const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,toolsOf,normTools,cleanRec};')();
+const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,toolsOf,normTools,cleanRec,fileTag};')();
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('ok   ' + name); }
 
@@ -103,6 +103,13 @@ t('keyOf : même clé quel que soit l\'ordre ou la casse des outils (fiche déj�
 });
 t('cleanRec : outils normalisés', () => {
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', tool: 'Teams / visio + Mail pro' }).tool, 'Mail pro + Teams / visio');
+});
+t('fileTag : nom du CoNum unique, « equipe » si plusieurs, rien si aucun', () => {
+  assert.strictEqual(lib.fileTag(['DU TEST Alice-Martin', 'DU TEST Alice-Martin', '']), 'DU-TEST-Alice-Martin');
+  assert.strictEqual(lib.fileTag(['A', 'B']), 'equipe');
+  assert.strictEqual(lib.fileTag(['', null, undefined]), '');
+  assert.strictEqual(lib.fileTag([]), '');
+  assert.strictEqual(lib.fileTag(['Jean/Paul: "X"?']), 'JeanPaul-X');
 });
 t('cleanRec : null et 0 préservés', () => {
   assert.strictEqual(lib.cleanRec({ id: 1, date: '2026-12-01', colleague: 'B', duration: null }).duration, null);
@@ -301,6 +308,10 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const vide = await p8.evaluate(() => ({ date: document.querySelector('#date').value, worker: document.querySelector('#worker').selectedIndex, rest: ['colleague', 'role', 'service', 'site', 'phone', 'email', 'follow', 'comment'].map(i => document.querySelector('#' + i).value), tools: document.querySelectorAll('#tools input:checked').length }));
   assert.deepStrictEqual(vide, { date: '2026-11-15', worker: 2, rest: ['', '', '', '', '', '', '', ''], tools: 0 });
   n++; console.log('ok   navigateur : après enregistrement, formulaire vidé sauf date et intervenant');
+  const nomCoNum = await p8.evaluate(() => document.querySelector('#worker').selectedOptions[0].textContent.trim());
+  const dl8 = p8.waitForEvent('download'); await p8.click('#btnCsv');
+  assert.strictEqual((await dl8).suggestedFilename(), 'accompagnements_' + nomCoNum.replace(/\s+/g, '-') + '_' + (await p8.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })) + '.csv');
+  n++; console.log('ok   navigateur : le nom du fichier CSV contient le nom du CoNum');
   // Statut « En partie » : conservé à la restauration et à l'import, compté « à suivre », pas « résolu »
   const p9 = await b.newPage(); p9.on('dialog', d => d.accept()); await p9.goto('file://' + path.resolve(file));
   assert.deepStrictEqual(await p9.evaluate(() => [...document.querySelectorAll('#status option')].map(o => o.textContent)), ['Oui', 'En partie', 'En cours', 'Non']);

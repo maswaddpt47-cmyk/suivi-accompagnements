@@ -330,10 +330,11 @@
 
   $('btnCsv').addEventListener('click',function(){
     var head=['Date','Intervenant','Collègue','Fonction','Téléphone','Mail pro','Service','Site','Outil','Nature','Durée (min)','Résolu','Suite à donner','Commentaire'];
-    var rows=filtered().slice().reverse().map(function(r){
+    var list=filtered(), rows=list.slice().reverse().map(function(r){
       return [fr(r.date),r.worker,r.colleague,r.role,r.phone,r.email,r.service,r.site,r.tool,r.kind,r.duration,r.status,r.follow,r.comment].map(cell).join(';');
     });
-    download('accompagnements_'+today()+'.csv','﻿'+head.map(cell).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
+    var tag=fileTag(list.map(function(r){return r.worker}));
+    download('accompagnements_'+(tag?tag+'_':'')+today()+'.csv','﻿'+head.map(cell).join(';')+'\r\n'+rows.join('\r\n'),'text/csv;charset=utf-8');
   });
   $('btnJson').addEventListener('click',function(){
     download('sauvegarde_accompagnements_'+today()+'.json',JSON.stringify(data,null,1),'application/json');
@@ -416,6 +417,13 @@
     k.sort(function(a,b){return TOOLS.indexOf(a)-TOOLS.indexOf(b)});
     o.sort(function(a,b){a=a.toLowerCase();b=b.toLowerCase();return a<b?-1:(a>b?1:0)});
     return k.concat(o).join(' + ');
+  }
+  // Nom du fichier d'export : le CoNum s'il est unique dans l'export, « equipe » s'il y en a plusieurs
+  function fileTag(workers){
+    var u={}, n=0, last='';
+    workers.forEach(function(w){w=String(w||'').trim(); if(w&&!u[w]){u[w]=1;n++;last=w}});
+    if(n>1)return 'equipe';
+    return last.replace(/[\\\/:*?"<>|]/g,'').replace(/\s+/g,'-').replace(/^[.-]+|[.-]+$/g,'');
   }
   // Résolu : Oui, En partie, En cours, Non (valeur déjà normalisée par nz)
   function statusOf(st){
