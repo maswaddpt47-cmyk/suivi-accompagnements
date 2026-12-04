@@ -311,7 +311,9 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const nomCoNum = await p8.evaluate(() => document.querySelector('#worker').selectedOptions[0].textContent.trim());
   const dl8 = p8.waitForEvent('download'); await p8.click('#btnCsv');
   assert.strictEqual((await dl8).suggestedFilename(), 'accompagnements_' + nomCoNum.replace(/\s+/g, '-') + '_' + (await p8.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })) + '.csv');
-  n++; console.log('ok   navigateur : le nom du fichier CSV contient le nom du CoNum');
+  const dj8 = p8.waitForEvent('download'); await p8.click('#btnJson');
+  assert.strictEqual((await dj8).suggestedFilename(), 'sauvegarde_accompagnements_' + nomCoNum.replace(/\s+/g, '-') + '_' + (await p8.evaluate(() => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })) + '.json');
+  n++; console.log('ok   navigateur : le nom des fichiers CSV et JSON contient le nom du CoNum');
   // Statut « En partie » : conservé à la restauration et à l'import, compté « à suivre », pas « résolu »
   const p9 = await b.newPage(); p9.on('dialog', d => d.accept()); await p9.goto('file://' + path.resolve(file));
   assert.deepStrictEqual(await p9.evaluate(() => [...document.querySelectorAll('#status option')].map(o => o.textContent)), ['Oui', 'En partie', 'En cours', 'Non']);
