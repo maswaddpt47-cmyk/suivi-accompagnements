@@ -309,7 +309,7 @@
       '<div class="stat"><b>'+data.length+'</b><span>accompagnements</span></div>'+
       (data.length&&!known.length
         ?'<div class="stat"><b>—</b><span>temps passé : aucune durée renseignée ('+nodur+' accompagnement(s))</span></div>'
-        :'<div class="stat"><b>'+hhmm(mins)+'</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
+        :'<div class="stat"><b>'+hmn(mins)+'</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
       '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
       '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
     var by={}, multi=false;
@@ -448,6 +448,8 @@
   }
   // Minutes -> hh:mm (les heures peuvent dépasser 24 : 125:30)
   function hhmm(m){m=Math.max(0,Math.round(+m||0));var h=Math.floor(m/60),n=m%60;return (h<10?'0':'')+h+':'+(n<10?'0':'')+n}
+  // Minutes -> « 27 h 45 mn » (carte « temps passé »)
+  function hmn(m){m=Math.max(0,Math.round(+m||0));return Math.floor(m/60)+' h '+('0'+m%60).slice(-2)+' mn'}
   // Résolu : Oui, En partie, En cours, Non (valeur déjà normalisée par nz)
   function statusOf(st){
     if(st==='oui')return 'Oui';

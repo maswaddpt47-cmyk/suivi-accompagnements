@@ -62,7 +62,7 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
 - **Durée** : AG-001, option B (tranché le 02/12/2026, codé le même jour). Vide ou
   illisible = inconnue (`null`, « — » à l'écran, cellule vide en CSV) ; un `0`
   saisi ou déjà enregistré reste `0`. « Temps passé » = somme des durées
-  connues, affichée en **hh:mm** (04/12/2026 ; ex. 135 min = 02:15, heures possibles au-delà de 24), avec « (n sans durée) » ; si aucune n'est connue : « aucune durée
+  connues, affichée en **h et mn** dans la carte (09/12/2026 ; ex. 135 min = 2 h 15 mn), en hh:mm dans le tableau (04/12/2026), avec « (n sans durée) » ; si aucune n'est connue : « aucune durée
   renseignée ». Les anciens `0` restent ambigus (origine inconnue, aucune
   reconstruction). Une ancienne version de la page lirait `null` comme 0.
 - **Date** : date civile `AAAA-MM-JJ`, prise sur l'heure locale du navigateur ; à l'import et à la restauration, une date impossible (31/02) est refusée.

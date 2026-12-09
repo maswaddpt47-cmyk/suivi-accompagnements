@@ -10,7 +10,7 @@ const code = [
   grab(/\/\/ <csvlib>[\s\S]*?\/\/ <\/csvlib>/, 'csvlib'),
   grab(/function cleanRec\(x\)\{[\s\S]*?\n  \}\n/, 'cleanRec'),
 ].join('\n');
-const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,toolsOf,normTools,cleanRec,fileTag,hhmm};')();
+const lib = new Function(code + '\nreturn {esc,nz,parseCSV,fixDate,keyOf,keyNoDur,dur,toolsOf,normTools,cleanRec,fileTag,hhmm,hmn};')();
 let n = 0;
 function t(name, fn) { fn(); n++; console.log('ok   ' + name); }
 
@@ -114,6 +114,7 @@ t('fileTag : nom du CoNum unique, « equipe » si plusieurs, rien si aucun', () 
 t('hhmm : minutes en hh:mm, heures au-delà de 24, zéro', () => {
   assert.strictEqual(lib.hhmm(0), '00:00'); assert.strictEqual(lib.hhmm(5), '00:05');
   assert.strictEqual(lib.hhmm(59), '00:59'); assert.strictEqual(lib.hhmm(60), '01:00');
+  assert.strictEqual(lib.hmn(1665), '27 h 45 mn'); assert.strictEqual(lib.hmn(5), '0 h 05 mn');
   assert.strictEqual(lib.hhmm(135), '02:15'); assert.strictEqual(lib.hhmm(600), '10:00');
   assert.strictEqual(lib.hhmm(7530), '125:30'); assert.strictEqual(lib.hhmm(null), '00:00'); assert.strictEqual(lib.hhmm(-5), '00:00');
 });
@@ -223,7 +224,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p4.setInputFiles('#file', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(jeu)) });
   await p4.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 5);
   const cards = await p4.evaluate(() => [...document.querySelectorAll('#stats .stat')].map(e => [e.querySelector('b').textContent, e.querySelector('span').textContent]));
-  assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['02:15', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
+  assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['2 h 15 mn', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
   assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
@@ -236,7 +237,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const dl4 = p4.waitForEvent('download'); await p4.click('#btnCsv');
   const csv4 = fs.readFileSync(await (await dl4).path(), 'utf8');
   assert.ok(/;"60";"Oui"/.test(csv4) && /;"15";"Oui"/.test(csv4) && !/01:00/.test(csv4), csv4.slice(0, 400));
-  n++; console.log('ok   navigateur : cartes (5 / 4 / 02:15 / 60 % / 2) et barres (Teams 3, Outlook 2) recomptées');
+  n++; console.log('ok   navigateur : cartes (5 / 2 h 15 mn / 60 % / 2) et barres (Teams 3, Outlook 2) recomptées');
   // Plusieurs outils (AG-003, option A) : vraie saisie, modification, filtre, barres, import
   const p5 = await b.newPage(); const d5 = []; p5.on('dialog', async d => { d5.push(d.message()); await d.accept(); });
   await p5.goto('file://' + path.resolve(file));
