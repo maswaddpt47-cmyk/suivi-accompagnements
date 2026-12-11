@@ -36,6 +36,7 @@
 <li>« Un café contre une idée ? »</li>
 <li>« Dans votre commune, qu'est-ce que vous voudriez garder quoi qu'il arrive ? »</li></ul></section>
 <form id="f">
+<section><h2>Poste</h2><label for="po">Poste (A, B…)</label><input id="po" maxlength="10" placeholder="ex. A"><p class="hint">Le même que sur la page du compte rendu : un poste différent par ordinateur.</p></section>
 <section><h2>La personne — <span id="ech"></span></h2><div class="row">
 <div><label for="c">Commune</label><input id="c" placeholder="Commune de la personne"></div>
 <div><label for="a">Tranche d'âge</label><select id="a"><option value="">—</option><option>Moins de 18 ans</option><option>18-30 ans</option><option>31-45 ans</option><option>46-60 ans</option><option>61-75 ans</option><option>Plus de 75 ans</option></select></div></div>
@@ -105,6 +106,9 @@
   });
   function showEch(){var S,e=1;try{S=JSON.parse(localStorage.getItem(KEY));e=parseInt(S&&S.ech,10)>0?parseInt(S.ech,10):1}catch(x){}$('ech').textContent='échange n° '+e}
   showEch();
+  $('po').value=String(getS().poste||'');
+  $('po').addEventListener('input',function(){var S=getS();S.poste=$('po').value.trim().slice(0,10);
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){tell('Sauvegarde impossible dans ce navigateur.')}});
   function getS(){var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(x){S=null}return S&&typeof S==='object'?S:{v:[]}}
   function meta(r){return [r.ech?'éch. '+r.ech:'',r.h,r.commune,r.age,r.theme,r.fil].filter(Boolean).join(' · ')}
   function showRec(){var v=(getS().v||[]).filter(function(r){return r&&r.t});$('nrec').textContent=v.length;
