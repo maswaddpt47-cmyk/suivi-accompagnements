@@ -32,7 +32,7 @@
 <li>« Un café contre une idée ? »</li>
 <li>« À Villeréal, qu'est-ce que vous voudriez garder quoi qu'il arrive ? »</li></ul></section>
 <form id="f">
-<section><h2>La personne</h2><div class="row">
+<section><h2>La personne — <span id="ech"></span></h2><div class="row">
 <div><label for="c">Commune</label><input id="c" placeholder="Commune de la personne"></div>
 <div><label for="a">Tranche d'âge</label><select id="a"><option value="">—</option><option>Moins de 18 ans</option><option>18-30 ans</option><option>31-45 ans</option><option>46-60 ans</option><option>61-75 ans</option><option>Plus de 75 ans</option></select></div></div>
 <p class="hint">Ni nom ni coordonnées. Ne remplis que les questions réellement posées.</p></section>
@@ -63,19 +63,21 @@
   try{$('c').value=localStorage.getItem(KEY+'_commune')||''}catch(e){}
   $('f').addEventListener('submit',function(e){
     e.preventDefault();
-    var S,k=0,added=0,d=new Date(),h=pad(d.getHours())+':'+pad(d.getMinutes());
+    var S,k=0,added=0,ech,d=new Date(),h=pad(d.getHours())+':'+pad(d.getMinutes());
     try{S=JSON.parse(localStorage.getItem(KEY))}catch(x){S=null}
     if(!S||typeof S!=='object')S={lieu:'',date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),anim:'',c:{},v:[],d:[]};
-    if(!Array.isArray(S.v))S.v=[];
+    if(!Array.isArray(S.v))S.v=[];ech=parseInt(S.ech,10)>0?parseInt(S.ech,10):1;
     G.forEach(function(g,gi){g[2].forEach(function(q){
       k++;var t=$('q'+k).value.trim();if(!t)return;
-      S.v.push({id:String(Date.now())+'-'+k,h:h,t:q[0]+' → '+t,commune:$('c').value.trim(),age:$('a').value,theme:g[1]||'',fil:q[1]||'',src:'À l\'oral'});added++;
+      S.v.push({id:String(Date.now())+'-'+k,ech:ech,h:h,t:q[0]+' → '+t,commune:$('c').value.trim(),age:$('a').value,theme:g[1]||'',fil:q[1]||'',src:'À l\'oral'});added++;
     })});
     if(!added){flash('Aucune réponse saisie.');return}
-    try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_commune',$('c').value.trim())}catch(x){flash('Sauvegarde impossible dans ce navigateur.');return}
+    S.ech=ech+1;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_commune',$('c').value.trim())}catch(x){flash('Sauvegarde impossible dans ce navigateur.');return}
     for(var i=1;i<=n;i++)$('q'+i).value='';$('a').value='';
-    flash(added+' réponse(s) enregistrée(s) dans le compte rendu.');
+    showEch();flash(added+' réponse(s) enregistrée(s) : échange n° '+ech+'. Personne suivante prête.');
   });
+  function showEch(){var S,e=1;try{S=JSON.parse(localStorage.getItem(KEY));e=parseInt(S&&S.ech,10)>0?parseInt(S.ech,10):1}catch(x){}$('ech').textContent='échange n° '+e}
+  showEch();
   function flash(m){$('ok').textContent=m}
 })();
 </script>

@@ -63,6 +63,12 @@
 </section>
 
 <section>
+  <h2>Échange en cours</h2>
+  <div class="cnt"><span id="echl"></span><button id="enext" type="button">Personne suivante</button></div>
+  <p class="hint">Chaque phrase et chaque demande saisie porte ce numéro : même numéro = même personne dans l'export. Appuie sur « Personne suivante » quand tu changes d'interlocuteur.</p>
+</section>
+
+<section>
   <h2>Phrase marquante</h2>
   <div class="grid">
     <div class="full"><label for="vt">Ce que la personne a dit</label><textarea id="vt" placeholder="Ses mots, le plus fidèlement possible"></textarea></div>
@@ -116,12 +122,12 @@
   function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
   function now(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
   function frDate(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
-  function blank(){var c={};CNT.forEach(function(k){c[k[0]]=0});return {lieu:'',date:today(),anim:'',c:c,v:[],d:[]}}
+  function blank(){var c={};CNT.forEach(function(k){c[k[0]]=0});return {lieu:'',date:today(),anim:'',ech:1,c:c,v:[],d:[]}}
   function load(){
     var b=blank(),x;
     try{x=JSON.parse(localStorage.getItem(KEY))}catch(e){x=null}
     if(!x||typeof x!=='object')return b;
-    b.lieu=String(x.lieu||'');b.anim=String(x.anim||'');
+    b.lieu=String(x.lieu||'');var e=parseInt(x.ech,10);b.ech=e>0?e:1;b.anim=String(x.anim||'');
     if(/^\d{4}-\d{2}-\d{2}$/.test(x.date||''))b.date=x.date;
     CNT.forEach(function(k){var n=parseInt(x.c&&x.c[k[0]],10);b.c[k[0]]=n>0?n:0});
     if(Array.isArray(x.v))b.v=x.v.filter(function(r){return r&&r.t});
@@ -137,13 +143,13 @@
       return '<div class="cnt"><span>'+esc(k[1])+'</span><button class="m" data-k="'+k[0]+'" data-s="-1" aria-label="Retirer un : '+esc(k[1])+'">−</button><b>'+S.c[k[0]]+'</b><button data-k="'+k[0]+'" data-s="1" aria-label="Ajouter un : '+esc(k[1])+'">+</button></div>';
     }).join('');
   }
-  function meta(r){return [r.h,r.commune,r.age,r.theme,r.fil,r.src].filter(Boolean).join(' · ')}
+  function meta(r){return [r.ech?'éch. '+r.ech:'',r.h,r.commune,r.age,r.theme,r.fil,r.src].filter(Boolean).join(' · ')}
   function renderLists(){
     $('vlist').innerHTML=S.v.slice().reverse().map(function(r){
       return '<li><div>« '+esc(r.t)+' »<span class="meta">'+esc(meta(r))+'</span></div><button class="del" data-v="'+esc(r.id)+'">Suppr.</button></li>';
     }).join('');
     $('dlist').innerHTML=S.d.slice().reverse().map(function(r){
-      return '<li><div><b>'+esc(r.type)+'</b> — '+esc(r.note)+'<span class="meta">'+esc(r.h)+'</span></div><button class="del" data-d="'+esc(r.id)+'">Suppr.</button></li>';
+      return '<li><div><b>'+esc(r.type)+'</b> — '+esc(r.note)+'<span class="meta">'+esc((r.ech?'éch. '+r.ech+' · ':'')+r.h)+'</span></div><button class="del" data-d="'+esc(r.id)+'">Suppr.</button></li>';
     }).join('');
   }
   function bilan(){
@@ -156,10 +162,10 @@
     S.v.forEach(function(r){L.push('- « '+r.t+' »'+(meta(r)?' ('+meta(r)+')':''))});
     L.push('','Demandes connexes ('+S.d.length+') :');
     if(!S.d.length)L.push('(aucune)');
-    S.d.forEach(function(r){L.push('- '+r.type+' : '+r.note)});
+    S.d.forEach(function(r){L.push('- '+(r.ech?'(éch. '+r.ech+') ':'')+r.type+' : '+r.note)});
     return L.join('\n');
   }
-  function render(){renderCnt();renderLists();$('bilan').textContent=bilan()}
+  function render(){$('echl').textContent='Échange n° '+S.ech;renderCnt();renderLists();$('bilan').textContent=bilan()}
 
   $('lieu').value=S.lieu;$('date').value=S.date;$('anim').value=S.anim;
   try{$('vc').value=localStorage.getItem(KEY+'_commune')||''}catch(e){}
@@ -172,14 +178,14 @@
   $('vadd').addEventListener('click',function(){
     var t=$('vt').value.trim();if(!t){$('vt').focus();return}
     var c=$('vc').value.trim();
-    S.v.push({id:String(Date.now()),h:now(),t:t,commune:c,age:$('va').value,theme:$('vth').value,fil:$('vf').value,src:$('vs').value});
+    S.v.push({id:String(Date.now()),ech:S.ech,h:now(),t:t,commune:c,age:$('va').value,theme:$('vth').value,fil:$('vf').value,src:$('vs').value});
     save();try{localStorage.setItem(KEY+'_commune',c)}catch(e){}
     $('vt').value='';$('va').value='';$('vth').value='';$('vf').value='';
     render();flash('vok','Phrase ajoutée ('+S.v.length+' au total).');
   });
   $('dadd').addEventListener('click',function(){
     var n=$('dn').value.trim();if(!n){$('dn').focus();return}
-    S.d.push({id:String(Date.now()),h:now(),type:$('dt').value,note:n});save();$('dn').value='';render();
+    S.d.push({id:String(Date.now()),ech:S.ech,h:now(),type:$('dt').value,note:n});save();$('dn').value='';render();
   });
   document.addEventListener('click',function(e){
     var b=e.target.closest('button.del');if(!b)return;
@@ -198,14 +204,15 @@
   function tag(){return (S.lieu||'escale').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'_'+(S.date||today())}
   function cell(s){s=String(s==null?'':s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
   $('csv').addEventListener('click',function(){
-    var head=['Lieu','Date','Type','Heure','Texte','Commune',"Tranche d'âge",'Thème','Fil rouge','Recueillie'],rows=[];
+    var head=['Lieu','Date','N° échange','Type','Heure','Texte','Commune',"Tranche d'âge",'Thème','Fil rouge','Recueillie'],rows=[];
     var base=[S.lieu,frDate(S.date)];
-    CNT.forEach(function(k){rows.push(base.concat(['Compteur','',k[1]+' : '+S.c[k[0]],'','','','','']))});
-    S.v.forEach(function(r){rows.push(base.concat(['Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src]))});
-    S.d.forEach(function(r){rows.push(base.concat([r.type,r.h,r.note,'','','','','']))});
+    CNT.forEach(function(k){rows.push(base.concat(['','Compteur','',k[1]+' : '+S.c[k[0]],'','','','','']))});
+    S.v.forEach(function(r){rows.push(base.concat([r.ech||'','Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src]))});
+    S.d.forEach(function(r){rows.push(base.concat([r.ech||'',r.type,r.h,r.note,'','','','','']))});
     download('escale_'+tag()+'.csv','﻿'+[head].concat(rows).map(function(r){return r.map(cell).join(';')}).join('\r\n'),'text/csv;charset=utf-8');
   });
   $('json').addEventListener('click',function(){download('sauvegarde_escale_'+tag()+'.json',JSON.stringify(S,null,1),'application/json')});
+  $('enext').addEventListener('click',function(){S.ech+=1;save();render()});
   $('copy').addEventListener('click',function(){
     var txt=bilan();
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){flash('bok','Bilan copié.')},function(){flash('bok','Copie refusée : sélectionne le texte du bilan à la main.')})}
