@@ -5,6 +5,9 @@ des conseillers numériques : saisie, filtres, statistiques, export CSV/JSON,
 import de CSV pour regrouper les exports de plusieurs conseillers, onglet de
 liens (`liens.json`).
 
+- **Escale Cap 47** : `escale.html`, page autonome de saisie terrain
+  (compteurs, phrases marquantes anonymes, demandes connexes, bilan à copier,
+  envoyer par mail ou exporter). Clé `escale_cap47_v1`, distincte du suivi.
 - **Données** : stockées dans le navigateur (`localStorage`), par poste. Elles
   contiennent des noms, téléphones et mails d'agents : exporter régulièrement
   (une alerte rappelle les saisies non exportées). Ne jamais les committer.

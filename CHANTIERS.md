@@ -1,6 +1,6 @@
 # CHANTIERS — état courant de suivi-accompagnements
 
-État au **02/12/2026** (Paris), `main` : socle (PR #1) et correctif de
+État au **11/12/2026** (Paris), `main` : socle (PR #1) et correctif de
 restauration JSON (PR #2, `d55ccef`) mergés.
 
 AGORA installée le 02/12/2026 ; test d'auto-suffisance : pas encore passé.
@@ -36,5 +36,10 @@ Chaque décision à trancher est candidate à un bloc.
 ## Invariants
 - Données en `localStorage` (`accompagnements_v1`) : sauvegarde = export JSON/CSV.
 - Aucune donnée réelle dans le dépôt.
+- 11/12/2026 : `escale.html` ajoutée pour les escales Cap 47 (page séparée, clé
+  `escale_cap47_v1`, aucune donnée nominative). Vérifiée en navigateur à 390 px
+  (saisie fictive, injection neutralisée, pas de débordement). Format propre à cette
+  page, `accompagnements_v1` inchangé : bloc AGORA à ouvrir seulement si l'utilisateur
+  le demande.
 ## Pistes
 Aucune proposée.
