@@ -44,7 +44,7 @@
 <div class="ok" id="ok"></div>
 </form>
 <section id="rec"><h2>Réponses enregistrées (<span id="nrec">0</span>)</h2>
-<div class="acts"><button type="button" id="csv" class="sec">Exporter en CSV</button><button type="button" id="prt" class="sec">Imprimer</button></div>
+<div class="acts"><button type="button" id="csv" class="sec">Exporter en CSV</button><button type="button" id="word" class="sec">Document Word</button><button type="button" id="prt" class="sec">Imprimer</button></div>
 <ul class="rep" id="lrec"></ul></section>
 </main>
 <footer><a href="CR_villereal.html">Compte rendu de l'escale</a></footer>
@@ -95,6 +95,14 @@
     (S.v||[]).forEach(function(r){if(r&&r.t)rows.push([S.lieu||'',frDate(S.date),r.ech||'','Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src])});
     var blob=new Blob(['\ufeff'+rows.map(function(r){return r.map(cell).join(';')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='questions_'+(S.date||'escale')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)});
+function wordDoc(title,body){var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Verdana,Arial,sans-serif;font-size:10pt;color:#1d2733}h1{color:#197D89;font-size:18pt;margin:0}h2{color:#197D89;font-size:13pt;margin:16pt 0 4pt}.sub{color:#6F6F6E;margin:2pt 0 10pt}table{border-collapse:collapse;width:100%}th{background:#197D89;color:#fff;text-align:left}td,th{border:1px solid #B6C932;padding:4pt;vertical-align:top}.m{color:#6F6F6E;font-size:8pt}</style></head><body>'+body+'</body></html>';
+    var blob=new Blob(['\ufeff'+h],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);return a}
+  function dlWord(name,title,body){var a=wordDoc(title,body);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  $('word').addEventListener('click',function(){var S=getS(),v=(S.v||[]).filter(function(r){return r&&r.t}),g={},o=[];
+    v.forEach(function(r){var k=r.ech||0;if(!g[k]){g[k]=[];o.push(k)}g[k].push(r)});
+    var b='<h1>Questions aux passants — Escale Cap 47</h1><p class="sub">'+esc(S.lieu||'')+' '+esc(frDate(S.date))+' · '+o.length+' échange(s), '+v.length+' réponse(s)</p>';
+    o.forEach(function(k){var f=g[k][0];b+='<h2>Échange '+(k?'n° '+esc(k):'(sans numéro)')+'</h2><p class="m">'+esc([f.h,f.commune,f.age].filter(Boolean).join(' · '))+'</p><table><tr><th>Question</th><th>Réponse</th></tr>'+g[k].map(function(r){var i=r.t.indexOf(' → ');return '<tr><td>'+esc(i<0?'':r.t.slice(0,i))+'<div class="m">'+esc(r.theme)+'</div></td><td>'+esc(i<0?r.t:r.t.slice(i+3))+'</td></tr>'}).join('')+'</table>'});
+    dlWord('Questions_'+(S.date||'escale')+'.doc','Questions aux passants',b)});
   $('prt').addEventListener('click',function(){window.print()});
   showRec();
   function flash(m){$('ok').textContent=m}

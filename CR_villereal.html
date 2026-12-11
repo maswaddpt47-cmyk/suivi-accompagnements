@@ -101,6 +101,7 @@
   <div class="actions">
     <button id="copy">Copier le bilan</button>
     <button id="mail" class="sec">Envoyer par mail à Cap 47</button>
+    <button id="word" class="sec">Document Word</button>
     <button id="csv" class="sec">Exporter en CSV</button>
     <button id="json" class="sec">Sauvegarde JSON</button>
     <button id="reset" class="sec">Nouvelle escale</button>
@@ -210,6 +211,16 @@
     S.v.forEach(function(r){rows.push(base.concat([r.ech||'','Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src]))});
     S.d.forEach(function(r){rows.push(base.concat([r.ech||'',r.type,r.h,r.note,'','','','','']))});
     download('escale_'+tag()+'.csv','﻿'+[head].concat(rows).map(function(r){return r.map(cell).join(';')}).join('\r\n'),'text/csv;charset=utf-8');
+  });
+function wordDoc(title,body){var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Verdana,Arial,sans-serif;font-size:10pt;color:#1d2733}h1{color:#197D89;font-size:18pt;margin:0}h2{color:#197D89;font-size:13pt;margin:16pt 0 4pt}.sub{color:#6F6F6E;margin:2pt 0 10pt}table{border-collapse:collapse;width:100%}th{background:#197D89;color:#fff;text-align:left}td,th{border:1px solid #B6C932;padding:4pt;vertical-align:top}.m{color:#6F6F6E;font-size:8pt}</style></head><body>'+body+'</body></html>';
+    var blob=new Blob(['\ufeff'+h],{type:'application/msword'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);return a}
+  function dlWord(name,title,body){var a=wordDoc(title,body);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+  $('word').addEventListener('click',function(){
+    var b='<h1>Escale Cap 47 — '+esc(S.lieu||'(lieu non renseigné)')+'</h1><p class="sub">'+esc(frDate(S.date))+(S.anim?' · Animateurs : '+esc(S.anim):'')+'</p>';
+    b+='<h2>Chiffres de l\'escale</h2><table><tr><th>Indicateur</th><th>Nombre</th></tr>'+CNT.map(function(k){return '<tr><td>'+esc(k[1])+'</td><td>'+S.c[k[0]]+'</td></tr>'}).join('')+'</table>';
+    b+='<h2>Phrases marquantes ('+S.v.length+')</h2>'+(S.v.length?'<table><tr><th>Éch.</th><th>Phrase</th><th>Commune</th><th>Âge</th><th>Thème</th><th>Fil rouge</th></tr>'+S.v.map(function(r){return '<tr><td>'+esc(r.ech||'')+'</td><td>'+esc(r.t)+'<div class="m">'+esc([r.h,r.src].filter(Boolean).join(' · '))+'</div></td><td>'+esc(r.commune)+'</td><td>'+esc(r.age)+'</td><td>'+esc(r.theme)+'</td><td>'+esc(r.fil)+'</td></tr>'}).join('')+'</table>':'<p>Aucune.</p>');
+    b+='<h2>Demandes connexes ('+S.d.length+')</h2>'+(S.d.length?'<table><tr><th>Éch.</th><th>Type</th><th>Note</th></tr>'+S.d.map(function(r){return '<tr><td>'+esc(r.ech||'')+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.note)+'</td></tr>'}).join('')+'</table>':'<p>Aucune.</p>');
+    dlWord('CR_'+tag()+'.doc','Escale Cap 47',b);
   });
   $('json').addEventListener('click',function(){download('sauvegarde_escale_'+tag()+'.json',JSON.stringify(S,null,1),'application/json')});
   $('enext').addEventListener('click',function(){S.ech+=1;save();render()});
