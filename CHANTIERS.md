@@ -36,11 +36,6 @@ Chaque décision à trancher est candidate à un bloc.
 ## Invariants
 - Données en `localStorage` (`accompagnements_v1`) : sauvegarde = export JSON/CSV.
 - Aucune donnée réelle dans le dépôt.
-- 11/12/2026 : `escale.html` (renommée `CR_villereal.html` le même jour) et `questions_cap47.html` ajoutées ; n° d'échange commun aux phrases, demandes et réponses (colonnes CSV « Poste », « N° échange » unique par poste, « Nombre » pour les compteurs : regroupement de 2 postes) pour les escales Cap 47 (page séparée, clé
-  `escale_cap47_v1`, aucune donnée nominative). Vérifiée en navigateur à 390 px
-  (saisie fictive, injection neutralisée, pas de débordement). Format propre à cette
-  page, `accompagnements_v1` inchangé : bloc AGORA à ouvrir seulement si l'utilisateur
-  le demande.
-- 11/12/2026 : logo CD47 blanc (extrait du brief Cap 47, version « Cœur du Sud-Ouest », `logo-cd47-blanc.png`) dans l'en-tête de `CR_villereal.html` et `questions_cap47.html`. À vérifier : la charte le prévoit « blanc sur fond noir », il est ici sur le sarcelle `#197D89`.
+- 11/12/2026 : pages Cap 47 (`CR_villereal.html`, `questions_cap47.html`, logo) déplacées dans le dépôt `escale-cap47` (public, Pages actif) à la demande de l'utilisateur ; retirées d'ici. Anciennes adresses `…/suivi-accompagnements/CR_villereal.html` et `…/questions_cap47.html` hors service.
 ## Pistes
 Aucune proposée.
