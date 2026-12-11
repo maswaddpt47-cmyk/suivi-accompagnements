@@ -41,5 +41,6 @@ Chaque décision à trancher est candidate à un bloc.
   (saisie fictive, injection neutralisée, pas de débordement). Format propre à cette
   page, `accompagnements_v1` inchangé : bloc AGORA à ouvrir seulement si l'utilisateur
   le demande.
+- 11/12/2026 : logo CD47 blanc (extrait du brief Cap 47, version « Cœur du Sud-Ouest », `logo-cd47-blanc.png`) dans l'en-tête de `CR_villereal.html` et `questions_cap47.html`. À vérifier : la charte le prévoit « blanc sur fond noir », il est ici sur le sarcelle `#197D89`.
 ## Pistes
 Aucune proposée.
