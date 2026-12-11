@@ -21,6 +21,9 @@
   button{font:inherit;padding:12px 16px;border-radius:6px;border:1px solid var(--c1);background:var(--c1);color:#fff;cursor:pointer}
   .ok{color:#2e7d32;font-size:14px;min-height:20px;margin-top:8px}
   .hint{color:#667;font-size:12px;margin:6px 0 0}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button.sec{background:#fff;color:var(--c1)}
+  ul.rep{list-style:none;margin:0;padding:0}ul.rep li{border-top:1px solid var(--bd);padding:6px 0;white-space:pre-wrap;word-break:break-word}.meta{display:block;color:#667;font-size:12px}
+  @media print{header,#f,footer,.acts{display:none}section{border:0}}
   footer{text-align:center;font-size:12px;padding:8px 0 24px}footer a{color:var(--c1)}
 </style>
 </head>
@@ -40,6 +43,9 @@
 <button type="submit">Enregistrer cet échange</button>
 <div class="ok" id="ok"></div>
 </form>
+<section id="rec"><h2>Réponses enregistrées (<span id="nrec">0</span>)</h2>
+<div class="acts"><button type="button" id="csv" class="sec">Exporter en CSV</button><button type="button" id="prt" class="sec">Imprimer</button></div>
+<ul class="rep" id="lrec"></ul></section>
 </main>
 <footer><a href="CR_villereal.html">Compte rendu de l'escale</a></footer>
 <script>
@@ -74,10 +80,23 @@
     if(!added){flash('Aucune réponse saisie.');return}
     S.ech=ech+1;try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_commune',$('c').value.trim())}catch(x){flash('Sauvegarde impossible dans ce navigateur.');return}
     for(var i=1;i<=n;i++)$('q'+i).value='';$('a').value='';
-    showEch();flash(added+' réponse(s) enregistrée(s) : échange n° '+ech+'. Personne suivante prête.');
+    showEch();showRec();flash(added+' réponse(s) enregistrée(s) : échange n° '+ech+'. Personne suivante prête.');
   });
   function showEch(){var S,e=1;try{S=JSON.parse(localStorage.getItem(KEY));e=parseInt(S&&S.ech,10)>0?parseInt(S.ech,10):1}catch(x){}$('ech').textContent='échange n° '+e}
   showEch();
+  function getS(){var S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(x){S=null}return S&&typeof S==='object'?S:{v:[]}}
+  function meta(r){return [r.ech?'éch. '+r.ech:'',r.h,r.commune,r.age,r.theme,r.fil].filter(Boolean).join(' · ')}
+  function showRec(){var v=(getS().v||[]).filter(function(r){return r&&r.t});$('nrec').textContent=v.length;
+    $('lrec').innerHTML=v.slice().reverse().map(function(r){return '<li>'+esc(r.t)+'<span class="meta">'+esc(meta(r))+'</span></li>'}).join('')}
+  function cell(x){x=String(x==null?'':x);if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
+  function frDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
+  $('csv').addEventListener('click',function(){var S=getS();
+    var rows=[['Lieu','Date','N° échange','Type','Heure','Texte','Commune',"Tranche d'âge",'Thème','Fil rouge','Recueillie']];
+    (S.v||[]).forEach(function(r){if(r&&r.t)rows.push([S.lieu||'',frDate(S.date),r.ech||'','Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src])});
+    var blob=new Blob(['\ufeff'+rows.map(function(r){return r.map(cell).join(';')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='questions_'+(S.date||'escale')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)});
+  $('prt').addEventListener('click',function(){window.print()});
+  showRec();
   function flash(m){$('ok').textContent=m}
 })();
 </script>
