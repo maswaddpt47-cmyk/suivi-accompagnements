@@ -46,6 +46,12 @@ L'écran affiche des totaux et des barres. Définitions actuelles :
   l'export CSV (AG-001, 02/12/2026, option a). Un collègue accompagné deux fois
   compte deux fois. Pas de carte « collègues accompagnés » (retirée le 04/12/2026 à la
   demande de l'utilisateur : doublon de l'unité) ; aucun comptage de personnes distinctes.
+- **Sites** : « Par site » = accompagnements et temps passé par valeur de `site`
+  (texte saisi tel quel, casse et variantes d'écriture non fusionnées ; vide =
+  « (non renseigné) »), sur toutes les saisies comme les autres cartes. Le filtre « site »
+  et le tri (date, site, agent, intervenant) ne visent que le tableau ; l'export CSV suit
+  le filtre mais garde l'ordre chronologique. Format de stockage et colonnes CSV inchangés
+  (« Collègue » reste l'en-tête CSV ; seul le libellé à l'écran devient « Agent »).
 - **Résolu** : quatre valeurs, Oui, En partie, En cours, Non (« En partie » ajouté le
   04/12/2026). Seul « Oui » compte dans la carte « résolus » ; « à suivre » = tout
   ce qui n'est pas « Oui » (donc En partie, En cours et Non). Une ancienne version de

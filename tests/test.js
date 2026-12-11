@@ -153,7 +153,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const rec = (id, dur) => ({ id, date: '2026-12-01', colleague: 'DU TEST Dora', tool: 'Teams', kind: 'Prise en main', status: 'Oui', duration: dur });
   await p2.setInputFiles('#file', { name: 'r.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify([rec(1, 0), rec(2, null)])) });
   await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
-  let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent) }));
+  let st = await p2.evaluate(() => ({ stats: document.querySelector('#stats').textContent, cells: [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[7].textContent) }));
   assert.ok(/aucune durée renseignée/.test(st.stats) === false, st.stats); // une durée 0 est connue
   assert.deepStrictEqual(st.cells.sort(), ['00:00', '—']);
   assert.ok(/sans durée/.test(st.stats) && /1 sans durée/.test(st.stats), st.stats);
@@ -185,7 +185,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   // Saisie réelle : durée laissée vide -> inconnue (« — »), pas 0
   await p2.fill('#colleague', 'DU TEST Fanny'); await p2.selectOption('#worker', { index: 1 }); await p2.check('#tools input[value="Teams / visio"]'); await p2.fill('#duration', ''); await p2.click('#btnSave');
   await p2.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 5);
-  assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[6].textContent), '—');
+  assert.strictEqual(await p2.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].find(tr => tr.textContent.includes('DU TEST Fanny')).children[7].textContent), '—');
   n++; console.log('ok   navigateur : saisie avec durée vide = inconnue');
   // Deux rapprochements dans un même CSV : une question par ligne, repère de ligne, choix indépendants
   const mk2 = dur => 'Date;Collègue;Outil;Nature;Durée (min);Résolu\n01/12/2026;DU TEST Gina;Teams;Prise en main;' + dur + ';Oui\n01/12/2026;DU TEST Hugo;Teams;Prise en main;' + dur + ';Oui\n';
@@ -227,7 +227,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(cards, [['5', 'accompagnements'], ['2 h 15 mn', 'temps passé (1 sans durée)'], ['60 %', 'résolus'], ['2', 'à suivre']]);
   const bars = await p4.evaluate(() => [...document.querySelectorAll('#bars .bar')].map(e => [e.querySelector('.n').textContent, e.querySelector('.b').style.width, e.lastElementChild.textContent]));
   assert.deepStrictEqual(bars, [['Teams', '300px', '3'], ['Outlook', '200px', '2']]);
-  assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[6].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
+  assert.deepStrictEqual(await p4.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[7].textContent).sort()), ['00:15', '00:30', '00:30', '01:00', '—']);
   // détail repliable : fermé par défaut, un clic sur la ligne l'ouvre, la case ouvre tout
   const vis = () => p4.evaluate(() => [...document.querySelectorAll('#rows tr.det')].map(d => getComputedStyle(d).display !== 'none'));
   assert.deepStrictEqual(await vis(), [false, false, false, false, false]);
@@ -249,7 +249,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   await p5.check('#toolAutre'); await p5.fill('#toolOther', 'Logiciel métier');
   await p5.click('#btnSave');
   await p5.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
-  const toolCell = () => p5.evaluate(() => [...document.querySelectorAll('#rows tr.rec')][0].children[4].textContent);
+  const toolCell = () => p5.evaluate(() => [...document.querySelectorAll('#rows tr.rec')][0].children[5].textContent);
   assert.strictEqual(await toolCell(), 'Mail pro + Teams / visio + Logiciel métier');
   n++; console.log('ok   navigateur : aucune case = refus ; trois outils enregistrés dans l\'ordre de la liste');
   await p5.click('#rows button.edit');
@@ -294,7 +294,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   };
   await saisir('Lola', ['Teams / visio'], 'Zeta + Mail pro + Zeta');
   await p6.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 1);
-  assert.strictEqual(await p6.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[4].textContent), 'Mail pro + Teams / visio + Zeta');
+  assert.strictEqual(await p6.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[5].textContent), 'Mail pro + Teams / visio + Zeta');
   await p6.evaluate(() => document.querySelector('#colleague').value = '');
   await saisir('Marc', ['Mail pro'], '');
   await p6.waitForFunction(() => document.querySelectorAll('#rows tr.rec').length === 2);
@@ -314,7 +314,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(await p7.evaluate(() => ({ c: [...document.querySelectorAll('#tools input:checked')].map(c => c.value), o: document.querySelector('#toolOther').value })), { c: ['Autre'], o: 'Poste de travail / mots de passe' });
   await p7.selectOption('#worker', { index: 1 });
   await p7.click('#btnSave'); await p7.waitForFunction(() => document.querySelector('#btnSave').textContent === 'Enregistrer');
-  assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[4].textContent), 'Poste de travail / mots de passe');
+  assert.strictEqual(await p7.evaluate(() => document.querySelectorAll('#rows tr.rec')[0].children[5].textContent), 'Poste de travail / mots de passe');
   n++; console.log('ok   navigateur : case retirée ; ancienne fiche conservée et réenregistrée à l\'identique');
   // Après enregistrement : tout se vide sauf la date et l'intervenant
   const p8 = await b.newPage(); p8.on('dialog', d => d.accept()); await p8.goto('file://' + path.resolve(file));
@@ -349,6 +349,18 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   const st3 = await p3.evaluate(() => document.querySelector('#stats').textContent);
   assert.ok(/aucune durée renseignée \(1/.test(st3) && !/0 h/.test(st3), st3);
   n++; console.log('ok   navigateur : aucune durée connue -> « aucune durée renseignée », pas « 0 h »');
+  // tri et statistiques par site (données fictives)
+  const p10 = await b.newPage(); await p10.goto('file://' + path.resolve(file));
+  const g = (id, site, d, m) => ({ id, date: d, worker: 'DU TEST Alice', colleague: 'DU TEST Agent ' + id, tool: 'Mail pro', kind: 'x', duration: m, status: 'Oui', follow: '', comment: '', site, service: '', role: '', phone: '', email: '' });
+  await p10.evaluate(j => localStorage.setItem('accompagnements_v1', j), JSON.stringify([g(1, 'Collège Zeta', '2026-12-01', 30), g(2, 'Collège Alpha', '2026-12-02', 60), g(3, 'Collège Zeta', '2026-12-03', 30), g(4, '', '2026-12-04', null)]));
+  await p10.reload();
+  const sites = () => p10.evaluate(() => [...document.querySelectorAll('#rows tr.rec')].map(tr => tr.children[4].textContent));
+  assert.deepStrictEqual(await p10.evaluate(() => [...document.querySelectorAll('#barsSite .bar')].map(e => e.textContent)), ['Collège Zeta2 · 1 h 00 mn', 'Collège Alpha1 · 1 h 00 mn', '(non renseigné)1 · 0 h 00 mn']);
+  await p10.selectOption('#sortBy', 'site');
+  assert.deepStrictEqual(await sites(), ['Collège Alpha', 'Collège Zeta', 'Collège Zeta', '']);
+  await p10.selectOption('#fSite', 'Collège Zeta');
+  assert.deepStrictEqual(await sites(), ['Collège Zeta', 'Collège Zeta']);
+  n++; console.log('ok   navigateur : tri par site, filtre par site, statistiques par site');
   await b.close(); done();
 })().catch(e => { console.error('ECHEC', e.message); process.exit(1); });
 function done() { console.log(n + ' tests passés (' + path.basename(file) + ')'); }
