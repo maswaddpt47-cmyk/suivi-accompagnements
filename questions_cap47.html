@@ -112,8 +112,9 @@
   function cell(x){x=String(x==null?'':x);if(/^[=+\-@\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'}
   function frDate(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''}
   $('csv').addEventListener('click',function(){var S=getS();
-    var rows=[['Lieu','Date','N° échange','Type','Heure','Texte','Commune',"Tranche d'âge",'Thème','Fil rouge','Recueillie']];
-    (S.v||[]).forEach(function(r){if(r&&r.t)rows.push([S.lieu||'',frDate(S.date),r.ech||'','Phrase',r.h,r.t,r.commune,r.age,r.theme,r.fil,r.src])});
+    var pf=S.poste?S.poste+'-':'';
+    var rows=[['Lieu','Date','Poste','N° échange','Type','Heure','Texte','Nombre','Commune',"Tranche d'âge",'Thème','Fil rouge','Recueillie']];
+    (S.v||[]).forEach(function(r){if(r&&r.t)rows.push([S.lieu||'',frDate(S.date),S.poste||'',r.ech?pf+r.ech:'','Phrase',r.h,r.t,'',r.commune,r.age,r.theme,r.fil,r.src])});
     var blob=new Blob(['\ufeff'+rows.map(function(r){return r.map(cell).join(';')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download='questions_'+(S.date||'escale')+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)});
 function wordDoc(title,body){var h='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font-family:Verdana,Arial,sans-serif;font-size:10pt;color:#1d2733}h1{color:#197D89;font-size:18pt;margin:0}h2{color:#197D89;font-size:13pt;margin:16pt 0 4pt}.sub{color:#6F6F6E;margin:2pt 0 10pt}table{border-collapse:collapse;width:100%}th{background:#197D89;color:#fff;text-align:left}td,th{border:1px solid #B6C932;padding:4pt;vertical-align:top}.m{color:#6F6F6E;font-size:8pt}</style></head><body>'+body+'</body></html>';
