@@ -44,7 +44,8 @@
 <div class="ok" id="ok"></div>
 </form>
 <section id="rec"><h2>Réponses enregistrées (<span id="nrec">0</span>)</h2>
-<div class="acts"><button type="button" id="csv" class="sec">Exporter en CSV</button><button type="button" id="word" class="sec">Document Word</button><button type="button" id="prt" class="sec">Imprimer</button></div>
+<div class="acts"><button type="button" id="copy" class="sec">Copier le bilan</button><button type="button" id="mail" class="sec">Envoyer par mail à Cap 47</button><button type="button" id="word" class="sec">Document Word</button><button type="button" id="csv" class="sec">Exporter en CSV</button><button type="button" id="json" class="sec">Sauvegarde JSON</button><button type="button" id="prt" class="sec">Imprimer</button><button type="button" id="reset" class="sec">Nouvelle escale</button></div>
+<div class="ok" id="bok"></div>
 <ul class="rep" id="lrec"></ul></section>
 </main>
 <footer><a href="CR_villereal.html">Compte rendu de l'escale</a></footer>
@@ -103,6 +104,19 @@ function wordDoc(title,body){var h='<html xmlns:o="urn:schemas-microsoft-com:off
     var b='<h1>Questions aux passants — Escale Cap 47</h1><p class="sub">'+esc(S.lieu||'')+' '+esc(frDate(S.date))+' · '+o.length+' échange(s), '+v.length+' réponse(s)</p>';
     o.forEach(function(k){var f=g[k][0];b+='<h2>Échange '+(k?'n° '+esc(k):'(sans numéro)')+'</h2><p class="m">'+esc([f.h,f.commune,f.age].filter(Boolean).join(' · '))+'</p><table><tr><th>Question</th><th>Réponse</th></tr>'+g[k].map(function(r){var i=r.t.indexOf(' → ');return '<tr><td>'+esc(i<0?'':r.t.slice(0,i))+'<div class="m">'+esc(r.theme)+'</div></td><td>'+esc(i<0?r.t:r.t.slice(i+3))+'</td></tr>'}).join('')+'</table>'});
     dlWord('Questions_'+(S.date||'escale')+'.doc','Questions aux passants',b)});
+  function bilan(){var S=getS(),v=(S.v||[]).filter(function(r){return r&&r.t}),L=['Questions aux passants — Escale Cap 47 — '+(S.lieu||'(lieu non renseigné)')+' — '+(frDate(S.date)||''),''];
+    if(!v.length)L.push('(aucune réponse)');
+    v.forEach(function(r){L.push('- '+r.t+(meta(r)?' ('+meta(r)+')':''))});return L.join('\n')}
+  function tell(m){var el=$('bok');el.textContent=m;setTimeout(function(){if(el.textContent===m)el.textContent=''},3000)}
+  $('copy').addEventListener('click',function(){var t=bilan();
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){tell('Bilan copié.')},function(){tell('Copie refusée.')});else tell('Copie indisponible sur ce navigateur.')});
+  $('mail').addEventListener('click',function(){var S=getS();
+    location.href='mailto:cap47@lotetgaronne.fr?subject='+encodeURIComponent('Questions aux passants — '+(S.lieu||'')+' — '+frDate(S.date))+'&body='+encodeURIComponent(bilan())});
+  $('json').addEventListener('click',function(){var S=getS(),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='sauvegarde_escale_'+(S.date||'')+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)});
+  $('reset').addEventListener('click',function(){
+    if(!confirm("Effacer toute l'escale de l'appareil (réponses ET compte rendu) pour en commencer une nouvelle ?\nExporte ou envoie le bilan avant."))return;
+    try{localStorage.removeItem(KEY)}catch(x){}showEch();showRec();tell('Nouvelle escale prête.')});
   $('prt').addEventListener('click',function(){window.print()});
   showRec();
   function flash(m){$('ok').textContent=m}
