@@ -360,6 +360,7 @@ let pw = null; try { pw = require('playwright'); } catch (e) {}
   assert.deepStrictEqual(await sites(), ['Collège Alpha', 'Collège Zeta', 'Collège Zeta', '']);
   await p10.selectOption('#fSite', 'Collège Zeta');
   assert.deepStrictEqual(await sites(), ['Collège Zeta', 'Collège Zeta']);
+  assert.deepStrictEqual(await p10.evaluate(() => [document.querySelector('#stats .stat b').textContent, document.querySelector('#bars .bar:last-child').textContent, document.querySelectorAll('#barsSite .bar').length]), ['2', 'Mail pro2', 3]);
   n++; console.log('ok   navigateur : tri par site, filtre par site, statistiques par site');
   await b.close(); done();
 })().catch(e => { console.error('ECHEC', e.message); process.exit(1); });

@@ -137,6 +137,7 @@
 
 <section>
   <h2>Tableau de bord</h2>
+  <p class="muted" id="statScope"></p>
   <div class="stats" id="stats"></div>
   <div class="bars" id="bars"></div>
   <h3 class="sub">Par site</h3>
@@ -315,19 +316,21 @@
     }).join('');
     $('empty').style.display=data.length?'none':'';
 
-    // stats
-    var known=data.filter(function(r){return r.duration!=null}), nodur=data.length-known.length, mins=known.reduce(function(a,r){return a+r.duration},0);
-    var ok=data.filter(function(r){return r.status==='Oui'}).length;
-    var pend=data.filter(function(r){return r.status!=='Oui'}).length;
+    // stats : suivent le site choisi (11/12/2026) ; « Par site » garde tous les sites pour comparer
+    var siteSel=$('fSite').value, sd=siteSel?data.filter(function(r){return r.site===siteSel}):data;
+    $('statScope').textContent=siteSel?'Chiffres du site : '+siteSel:'';
+    var known=sd.filter(function(r){return r.duration!=null}), nodur=sd.length-known.length, mins=known.reduce(function(a,r){return a+r.duration},0);
+    var ok=sd.filter(function(r){return r.status==='Oui'}).length;
+    var pend=sd.filter(function(r){return r.status!=='Oui'}).length;
     $('stats').innerHTML=
-      '<div class="stat"><b>'+data.length+'</b><span>accompagnements</span></div>'+
-      (data.length&&!known.length
+      '<div class="stat"><b>'+sd.length+'</b><span>accompagnements</span></div>'+
+      (sd.length&&!known.length
         ?'<div class="stat"><b>—</b><span>temps passé : aucune durée renseignée ('+nodur+' accompagnement(s))</span></div>'
         :'<div class="stat"><b>'+hmn(mins)+'</b><span>temps passé'+(nodur?' ('+nodur+' sans durée)':'')+'</span></div>')+
-      '<div class="stat"><b>'+(data.length?Math.round(100*ok/data.length):0)+' %</b><span>résolus</span></div>'+
+      '<div class="stat"><b>'+(sd.length?Math.round(100*ok/sd.length):0)+' %</b><span>résolus</span></div>'+
       '<div class="stat"><b>'+pend+'</b><span>à suivre</span></div>';
     var by={}, multi=false;
-    data.forEach(function(r){var t=toolsOf(r.tool); if(t.length>1)multi=true; if(!t.length)t=['(non renseigné)']; t.forEach(function(x){by[x]=(by[x]||0)+1})});
+    sd.forEach(function(r){var t=toolsOf(r.tool); if(t.length>1)multi=true; if(!t.length)t=['(non renseigné)']; t.forEach(function(x){by[x]=(by[x]||0)+1})});
     var keys=Object.keys(by).sort(function(a,b){return by[b]-by[a]}), max=keys.length?by[keys[0]]:1;
     $('bars').innerHTML=keys.map(function(k){
       return '<div class="bar"><span class="n">'+esc(k)+'</span><span class="b" style="width:'+Math.round(300*by[k]/max)+'px"></span><span>'+by[k]+'</span></div>';
