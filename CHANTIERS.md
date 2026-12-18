@@ -14,6 +14,9 @@ Chaque décision à trancher est candidate à un bloc.
    pas encore passé. Règles 80 à 83 ajoutées à `AGENTS.md` le 02/12/2026.
 
 ## Acquis vérifiés
+- Historique : huit en-têtes de tri, sens inversable et menu synchronisé. Pliage
+  commandé par le bouton dédié. Contrôle du tri et du pliage sur données fictives
+  avec un DOM simulé, 18 tests unitaires passés.
 - Échappement relu le 02/12/2026 : import CSV sûr ; restauration JSON était
   exploitable (date/durée/statut/id non contrôlés), corrigée. Preuve
   navigateur : JSON piégé fictif, `window.PWNED` = 1 avant, absent après ;
