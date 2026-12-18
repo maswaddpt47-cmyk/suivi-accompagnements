@@ -46,6 +46,10 @@
   table{border-collapse:collapse;width:100%;font-size:14px}
   th,td{border-bottom:1px solid var(--bd);padding:7px 8px;text-align:left;vertical-align:top}
   th{background:var(--c2);position:sticky;top:0;white-space:nowrap}
+  button.sort-head{padding:0;border:0;border-radius:0;background:transparent;color:inherit;font-weight:inherit;text-align:left}
+  button.sort-head:hover{text-decoration:underline}
+  th[aria-sort="ascending"] .sort-head::after{content:" ↑" / ""}
+  th[aria-sort="descending"] .sort-head::after{content:" ↓" / ""}
   .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;color:#fff}
   .Oui{background:var(--ok)}.Non{background:var(--ko)}.Encours{background:var(--warn)}.Enpartie{background:#1f7a8c}
   .filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
@@ -152,11 +156,20 @@
     <select id="fTool"><option value="">Tous les outils</option></select>
     <select id="fSite"><option value="">Tous les sites</option></select>
     <select id="fStatus"><option value="">Tous les statuts</option><option>Oui</option><option>En partie</option><option>En cours</option><option>Non</option></select>
-    <select id="sortBy" aria-label="Trier par"><option value="date">Trier : date (récent)</option><option value="site">Trier : site</option><option value="colleague">Trier : agent</option><option value="worker">Trier : intervenant</option></select>
+    <select id="sortBy" aria-label="Trier par"><option value="date">Trier par : date</option><option value="worker">Trier par : intervenant</option><option value="colleague">Trier par : agent</option><option value="site">Trier par : site</option><option value="tool">Trier par : outil</option><option value="kind">Trier par : nature</option><option value="duration">Trier par : durée</option><option value="status">Trier par : résolu</option></select>
   </div>
   <div class="tablewrap">
     <table id="tbl">
-      <thead><tr><th class="noprint"><button type="button" id="unfold" class="tg" aria-pressed="false">▸ Tout déplier</button></th><th>Date</th><th>Intervenant</th><th>Agent</th><th>Site</th><th>Outil</th><th>Nature</th><th>Durée</th><th>Résolu</th></tr></thead>
+      <thead><tr><th class="noprint"><button type="button" id="unfold" class="tg" aria-pressed="false">▸ Tout déplier</button></th>
+        <th scope="col" aria-sort="descending"><button type="button" class="sort-head" data-sort="date">Date</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="worker">Intervenant</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="colleague">Agent</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="site">Site</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="tool">Outil</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="kind">Nature</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="duration">Durée</button></th>
+        <th scope="col"><button type="button" class="sort-head" data-sort="status">Résolu</button></th>
+      </tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -286,7 +299,7 @@
   function allTools(){var o={};data.forEach(function(r){toolsOf(r.tool).forEach(function(t){o[t]=1})});return Object.keys(o).sort()}
   function uniq(k){var o={};data.forEach(function(r){if(r[k])o[r[k]]=1});return Object.keys(o).sort()}
 
-  var openIds={};
+  var openIds={}, sortDirection=-1;
   function render(){
     // listes d'autocomplétion et filtre outils
     $('dlColl').innerHTML=uniq('colleague').map(function(v){return '<option value="'+esc(v)+'">'}).join('');
@@ -301,10 +314,17 @@
 
     // tableau
     var list=filtered(), sk=$('sortBy').value;
-    if(sk!=='date')list=list.slice().sort(function(a,b){
-      var x=(a[sk]||'').toLowerCase(), y=(b[sk]||'').toLowerCase();
-      if(x===''&&y!=='')return 1; if(y===''&&x!=='')return -1;
-      return x.localeCompare(y,'fr')||(b.date+b.id).toString().localeCompare((a.date+a.id).toString());
+    $('tbl').tHead.querySelectorAll('button[data-sort]').forEach(function(button){
+      if(button.dataset.sort===sk)button.parentNode.setAttribute('aria-sort',sortDirection===1?'ascending':'descending');
+      else button.parentNode.removeAttribute('aria-sort');
+    });
+    list.sort(function(a,b){
+      var x=a[sk], y=b[sk];
+      var xEmpty=x==null||x==='', yEmpty=y==null||y==='';
+      if(xEmpty!==yEmpty)return xEmpty?1:-1;
+      if(xEmpty)return 0;
+      var order=sk==='duration'?x-y:String(x).toLowerCase().localeCompare(String(y).toLowerCase(),'fr');
+      return order*sortDirection;
     });
     $('rows').innerHTML=list.map(function(r){
       var o=openIds[r.id]?' open':'', id=esc(r.id);
@@ -360,8 +380,24 @@
     if(on)openIds[id]=1;else delete openIds[id];
     tr.classList.toggle('open',on);tr.nextElementSibling.classList.toggle('open',on);
   });
-  $('tbl').tHead.addEventListener('click',function(){var on=$('tbl').classList.toggle('unfold'),u=$('unfold');u.textContent=on?'▾ Tout replier':'▸ Tout déplier';u.setAttribute('aria-pressed',on)});
-  ['q','fTool','fStatus','fSite','sortBy'].forEach(function(id){$(id).addEventListener('input',render)});
+  $('unfold').addEventListener('click',function(){
+    var on=$('tbl').classList.toggle('unfold');
+    this.textContent=on?'▾ Tout replier':'▸ Tout déplier';
+    this.setAttribute('aria-pressed',on);
+  });
+  $('tbl').tHead.querySelectorAll('button[data-sort]').forEach(function(button){
+    button.addEventListener('click',function(){
+      var key=button.dataset.sort, select=$('sortBy');
+      sortDirection=select.value===key?-sortDirection:(key==='date'?-1:1);
+      select.value=key;
+      render();
+    });
+  });
+  $('sortBy').addEventListener('input',function(){
+    sortDirection=this.value==='date'?-1:1;
+    render();
+  });
+  ['q','fTool','fStatus','fSite'].forEach(function(id){$(id).addEventListener('input',render)});
 
   function download(name,content,type){
     var blob=new Blob([content],{type:type}), a=document.createElement('a');
